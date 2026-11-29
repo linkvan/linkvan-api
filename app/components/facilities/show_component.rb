@@ -358,5 +358,11 @@ class Facilities::ShowComponent < ViewComponent::Base
 
   class PhonesCardComponent < ShowComponentBase
     delegate :phones, to: :facility
+
+    private
+
+    def field_id(phone, field)
+      "facility_phone_#{phone.persisted? ? phone.id : 'new'}_#{field}"
+    end
   end
 end

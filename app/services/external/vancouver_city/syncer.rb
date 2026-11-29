@@ -158,10 +158,12 @@ class External::VancouverCity::Syncer < ApplicationService
     external_ids = records.filter_map { |record| ::External::VancouverCity::FacilityMapper.external_id(record) }
     names = records.filter_map { |record| ::External::VancouverCity::FacilityMapper.name(record) }
     existing_facilities = Facility.with_associations
+                                  .includes(:phones)
                                   .with_discarded
                                   .where(external_id: external_ids)
                                   .to_a
     existing_facilities_by_name = Facility.with_associations
+                                         .includes(:phones)
                                          .with_discarded
                                          .where(name: names)
                                          .to_a
