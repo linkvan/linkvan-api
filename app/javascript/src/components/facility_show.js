@@ -4,7 +4,7 @@ export default class FacilityShow {
   static start() {
     console.log('FacilityShow.start')
 
-    const show_notes_buttons = document.querySelectorAll('.show_notes_button')
+    const show_notes_buttons = document.querySelectorAll('[data-modal-id]')
 
     show_notes_buttons.forEach((button) => {
       const dataset = button.dataset

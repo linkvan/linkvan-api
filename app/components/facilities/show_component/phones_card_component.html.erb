@@ -1,81 +1,153 @@
 <%= render Shared::CardComponent.new(title: 'Phones', card_id: "facility_phones_#{facility.id}") do |card| %>
+    <% card.with_button(title: 'Add Phone', path: nil, icon_class: 'fa-plus', data: { modal_id: 'phone_modal_new' }) %>
+
     <% if phones.empty? && facility.phone.present? %>
         <p class="help mb-3">
             Legacy phone: <code><%= facility.phone %></code> — not copied to the structured list yet.
         </p>
     <% end %>
 
+    <% if phones.any? %>
+        <table class="table is-fullwidth is-hoverable is-vertically-centered">
+            <tbody>
+                <% phones.each do |phone| %>
+                    <tr>
+                        <td>
+                            <span class="icon-text">
+                                <span class="icon"><i class="fas fa-phone"></i></span>
+                                <span>
+                                    <strong><%= phone.number %></strong>
+                                    <% if phone.extension.present? %>
+                                        <span class="has-text-grey">ext. <%= phone.extension %></span>
+                                    <% end %>
+                                </span>
+                            </span>
+
+                            <% if phone.notes.present? %>
+                                <p class="help"><%= phone.notes %></p>
+                            <% end %>
+                        </td>
+
+                        <td class="has-text-right is-narrow">
+                            <% if phone.position.zero? %>
+                                <span class="tag is-light">Primary</span>
+                            <% else %>
+                                <%= link_to make_primary_admin_facility_phone_path(facility, phone),
+                                            class: "button is-white",
+                                            title: "Make primary",
+                                            data: { turbo_method: :patch } do %>
+                                    <span class="icon"><i class="fas fa-star"></i></span>
+                                <% end %>
+                            <% end %>
+
+                            <span class="button is-white" title="Edit phone" data-modal-id="phone_modal_<%= phone.id %>">
+                                <span class="icon"><i class="fas fa-edit"></i></span>
+                            </span>
+
+                            <%= link_to admin_facility_phone_path(facility, phone),
+                                        class: "button is-white has-text-danger",
+                                        title: "Remove phone",
+                                        data: { turbo_method: :delete, turbo_confirm: "Remove this phone number?" } do %>
+                                <span class="icon"><i class="fas fa-trash"></i></span>
+                            <% end %>
+                        </td>
+                    </tr>
+                <% end %>
+            </tbody>
+        </table>
+    <% elsif facility.phone.blank? %>
+        <p class="has-text-grey">No phone numbers yet.</p>
+    <% end %>
+
     <% phones.each do |phone| %>
-        <div class="container has-borders mb-3">
-            <%= form_with model: [:admin, facility, phone],
-                          url: admin_facility_phone_path(facility, phone),
-                          method: :patch do |form| %>
-                <div class="columns is-multiline is-variable is-1 py-2">
-                    <div class="column is-3">
+        <%= form_with model: [:admin, facility, phone],
+                      url: admin_facility_phone_path(facility, phone),
+                      method: :patch do |form| %>
+            <%= render Shared::ModalCardComponent.new(id: "phone_modal_#{phone.id}", title: "Edit phone") do |modal| %>
+                <div class="field">
+                    <%= form.label :country_code, "Country", class: "label", for: field_id(phone, :country_code) %>
+                    <div class="control">
                         <div class="select is-fullwidth">
-                            <%= form.select :country_code, PhoneNumbers::COUNTRIES, {}, id: field_id(phone, :country_code) %>
+                            <%= form.select :country_code, PhoneNumbers::COUNTRIES, {},
+                                            id: field_id(phone, :country_code) %>
                         </div>
                     </div>
+                </div>
 
-                    <div class="column is-3">
-                        <%= form.text_field :number, id: field_id(phone, :number), class: "input", placeholder: "604-555-0100" %>
-                    </div>
-
-                    <div class="column is-2">
-                        <%= form.text_field :extension, id: field_id(phone, :extension), class: "input", placeholder: "ext." %>
-                    </div>
-
-                    <div class="column is-3">
-                        <%= form.text_field :notes, id: field_id(phone, :notes), class: "input", placeholder: "Notes" %>
-                    </div>
-
-                    <div class="column is-1">
-                        <%= form.submit "Save", class: "button is-small is-primary" %>
+                <div class="field">
+                    <%= form.label :number, "Phone number", class: "label", for: field_id(phone, :number) %>
+                    <div class="control">
+                        <%= form.text_field :number, id: field_id(phone, :number), class: "input",
+                                                    placeholder: "604-555-0100" %>
                     </div>
                 </div>
 
-                <div class="buttons">
-                    <% unless phone.position.zero? %>
-                        <%= link_to "Make primary",
-                                    make_primary_admin_facility_phone_path(facility, phone),
-                                    class: "button is-small is-light",
-                                    data: { turbo_method: :patch } %>
-                    <% end %>
-
-                    <%= link_to "Remove",
-                                admin_facility_phone_path(facility, phone),
-                                class: "button is-small is-danger is-light",
-                                data: { turbo_method: :delete, turbo_confirm: "Remove this phone number?" } %>
+                <div class="field">
+                    <%= form.label :extension, "Extension", class: "label", for: field_id(phone, :extension) %>
+                    <div class="control">
+                        <%= form.text_field :extension, id: field_id(phone, :extension), class: "input",
+                                                       placeholder: "214" %>
+                    </div>
                 </div>
+
+                <div class="field">
+                    <%= form.label :notes, "Notes", class: "label", for: field_id(phone, :notes) %>
+                    <div class="control">
+                        <%= form.text_field :notes, id: field_id(phone, :notes), class: "input",
+                                                    placeholder: "Reception, bookings..." %>
+                    </div>
+                </div>
+
+                <% modal.with_action_button do %>
+                    <%= form.submit "Save", class: "button is-success" %>
+                <% end %>
             <% end %>
-        </div>
+        <% end %>
     <% end %>
 
     <%= form_with model: [:admin, facility, FacilityPhone.new],
                   url: admin_facility_phones_path(facility),
                   method: :post do |form| %>
-        <div class="columns is-multiline is-variable is-1 py-2">
-            <div class="column is-3">
-                <div class="select is-fullwidth">
-                    <%= form.select :country_code, PhoneNumbers::COUNTRIES, {}, id: field_id(form.object, :country_code) %>
+        <% new_phone = form.object %>
+
+        <%= render Shared::ModalCardComponent.new(id: "phone_modal_new", title: "Add phone") do |modal| %>
+            <div class="field">
+                <%= form.label :country_code, "Country", class: "label", for: field_id(new_phone, :country_code) %>
+                <div class="control">
+                    <div class="select is-fullwidth">
+                        <%= form.select :country_code, PhoneNumbers::COUNTRIES, {},
+                                        id: field_id(new_phone, :country_code) %>
+                    </div>
                 </div>
             </div>
 
-            <div class="column is-3">
-                <%= form.text_field :number, id: field_id(form.object, :number), class: "input", placeholder: "604-555-0100" %>
+            <div class="field">
+                <%= form.label :number, "Phone number", class: "label", for: field_id(new_phone, :number) %>
+                <div class="control">
+                    <%= form.text_field :number, id: field_id(new_phone, :number), class: "input",
+                                                placeholder: "604-555-0100" %>
+                </div>
             </div>
 
-            <div class="column is-2">
-                <%= form.text_field :extension, id: field_id(form.object, :extension), class: "input", placeholder: "ext." %>
+            <div class="field">
+                <%= form.label :extension, "Extension", class: "label", for: field_id(new_phone, :extension) %>
+                <div class="control">
+                    <%= form.text_field :extension, id: field_id(new_phone, :extension), class: "input",
+                                                   placeholder: "214" %>
+                </div>
             </div>
 
-            <div class="column is-3">
-                <%= form.text_field :notes, id: field_id(form.object, :notes), class: "input", placeholder: "Notes" %>
+            <div class="field">
+                <%= form.label :notes, "Notes", class: "label", for: field_id(new_phone, :notes) %>
+                <div class="control">
+                    <%= form.text_field :notes, id: field_id(new_phone, :notes), class: "input",
+                                                placeholder: "Reception, bookings..." %>
+                </div>
             </div>
 
-            <div class="column is-1">
-                <%= form.submit "Add", class: "button is-small is-primary" %>
-            </div>
-        </div>
+            <% modal.with_action_button do %>
+                <%= form.submit "Add", class: "button is-success" %>
+            <% end %>
+        <% end %>
     <% end %>
 <% end %>

@@ -19,30 +19,29 @@ RSpec.describe "Facility phones", type: :system do
   it "adds a phone number" do
     visit admin_facility_path(facility)
 
-    within(card_selector) do
-      fill_in "facility_phone[number]", with: "604-555-0100"
-      fill_in "facility_phone[extension]", with: "214"
-      click_button "Add"
+    within("#phone_modal_new", visible: :all) do
+      fill_in "facility_phone[number]", with: "604-555-0100", visible: :all
+      fill_in "facility_phone[extension]", with: "214", visible: :all
+      click_button "Add", visible: :all
     end
 
     expect(page).to have_content("Phone added successfully")
-    expect(page).to have_xpath(
-      "//input[@name='facility_phone[number]' and @value='604-555-0100']"
-    )
+    expect(page).to have_content("604-555-0100")
   end
 
   it "updates a phone number" do
-    create(:facility_phone, facility: facility, number: "604-555-0100")
+    phone = create(:facility_phone, facility: facility, number: "604-555-0100")
 
     visit admin_facility_path(facility)
 
-    within("#{card_selector} .has-borders", match: :first) do
-      fill_in "facility_phone[number]", with: "604-555-0199"
-      click_button "Save"
+    within("#phone_modal_#{phone.id}", visible: :all) do
+      fill_in "facility_phone[number]", with: "604-555-0199", visible: :all
+      click_button "Save", visible: :all
     end
 
     expect(page).to have_content("Phone updated successfully")
     expect(facility.reload.phones.first.number).to eq("604-555-0199")
+    expect(page).to have_content("604-555-0199")
   end
 
   it "offers Make primary for a row that is not primary" do
@@ -50,9 +49,8 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_link(
-      "Make primary",
-      href: make_primary_admin_facility_phone_path(facility, phone)
+    expect(page).to have_selector(
+      "a[title='Make primary'][href='#{make_primary_admin_facility_phone_path(facility, phone)}']"
     )
   end
 
@@ -61,7 +59,7 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_no_link("Make primary")
+    expect(page).to have_no_selector("a[title='Make primary']")
   end
 
   it "renders the review helper" do

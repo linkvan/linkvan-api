@@ -277,15 +277,14 @@ value); the review helper only lists facilities with no rows. Parsed parts never
 
 ### Admin UI
 
-**Phones card on the facility view.** The facility show page gets a "Phones" card, alongside Services and
-Welcomes:
+**Phones card on the facility view.** The facility show page gets a "Phones" card in the right-hand
+column, alongside Services and Welcomes:
 
-- Rows ordered by `(position, id)`: country + number, extension, notes, **Make primary** (when not
-  first), and **Remove**.
-- Each row is an inline edit form (`PATCH`) so the number, extension and notes can change without
-  deleting the row.
-- A blank **Add phone** row at the bottom: country select (default `+1`, stores digits), number input,
-  extension input, notes input.
+- A table ordered by `(position, id)` displays each number with its extension, notes, and a **Primary**
+  tag. Row actions are icon buttons: **Make primary** (when not first), **Edit**, and **Remove**.
+- The card header has an **Add Phone** button. Add and edit open a `Shared::ModalCardComponent` with
+  country select (default `+1`, stores digits), number, extension and notes. The same modal pattern as
+  the services notes editor.
 - `Admin::FacilityPhonesController` with `create` / `update` / `destroy` / `make_primary`, nested under
   `resources :facilities` in [config/routes.rb](../../../config/routes.rb). `create` appends
   (`position = max + 1`); `make_primary` moves the row to 0 and shifts the rest in one transaction.
@@ -294,8 +293,8 @@ Welcomes:
 
 **Review helper.** A standalone page, deliberately separate from the facilities index:
 
-- `GET /admin/phone_reviews` (`Admin::PhoneReviewsController#index`) lists kept facilities with a non-blank
-  `phone` and no `facility_phones` row:
+- `GET /admin/phone_reviews` (`Admin::PhoneReviewsController#index`), linked from the admin navigation as
+  **Phone Reviews**, lists kept facilities with a non-blank `phone` and no `facility_phones` row:
   `Facility.kept.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)`.
 - Columns: facility name (link to its show page), the legacy value, and an inline **Add phone** form
   (country + number + extension) that posts to the phones controller with `return_to=phone_reviews`
