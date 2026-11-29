@@ -1,0 +1,27 @@
+# frozen_string_literal: true
+
+class FacilityPhone < ApplicationRecord
+  # Digits plus the usual visual separators. No letters, no leading "+".
+  NUMBER_FORMAT = /\A[0-9()\-.\s]+\z/
+  COUNTRY_CODE_FORMAT = /\A[1-9][0-9]{0,2}\z/
+
+  belongs_to :facility, inverse_of: :phones, touch: true
+
+  normalizes :number, with: ->(value) { value&.squish }
+
+  validates :number, presence: true, length: { maximum: 64 }
+  validates :number, format: { with: NUMBER_FORMAT }
+  validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
+  validates :extension, length: { maximum: 20 }
+  validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
+  scope :ordered, -> { order(:position, :id) }
+
+  def e164
+    PhoneNumbers.e164(country_code, number)
+  end
+
+  def display
+    extension.present? ? "#{number} ext. #{extension}" : number
+  end
+end

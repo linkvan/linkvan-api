@@ -32,6 +32,7 @@ RSpec.describe Facility, type: :model do
     it { expect(facility).to have_many(:services).through(:facility_services) }
     it { expect(facility).to have_many(:schedules).class_name("FacilitySchedule").dependent(:destroy) }
     it { expect(facility).to have_many(:time_slots).through(:schedules) }
+    it { expect(facility).to have_many(:phones).class_name("FacilityPhone").dependent(:destroy) }
   end
 
   it_behaves_like "discardable" do

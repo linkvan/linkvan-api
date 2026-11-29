@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe PhoneNumbers do
+  describe ".split_country" do
+    it "returns the default when there is no plus" do
+      expect(described_class.split_country("604-555-0100")).to eq(%w[1 604-555-0100])
+    end
+
+    it "lifts an explicit country code" do
+      expect(described_class.split_country("+44 20 7946 0018")).to eq(["44", "20 7946 0018"])
+    end
+  end
+
+  describe ".migrate" do
+    it "returns parts for a 10-digit NANP number" do
+      expect(described_class.migrate("604-555-0100"))
+        .to eq(country_code: "1", number: "604-555-0100", extension: nil)
+    end
+
+    it "accepts a leading +1" do
+      expect(described_class.migrate("+1 604 555 0100"))
+        .to eq(country_code: "1", number: "604 555 0100", extension: nil)
+    end
+
+    it "accepts an 11-digit value with a leading 1" do
+      expect(described_class.migrate("1-604-555-0100"))
+        .to eq(country_code: "1", number: "1-604-555-0100", extension: nil)
+    end
+
+    it "splits a trailing extension" do
+      expect(described_class.migrate("604-555-0100 ext 214"))
+        .to eq(country_code: "1", number: "604-555-0100", extension: "214")
+    end
+
+    it "splits x and # extensions" do
+      expect(described_class.migrate("604-555-0100x214")[:extension]).to eq("214")
+      expect(described_class.migrate("604-555-0100 #214")[:extension]).to eq("214")
+    end
+
+    it "rejects letters" do
+      expect(described_class.migrate("1-800-FLOWERS")).to be_nil
+    end
+
+    it "rejects a 7-digit local number" do
+      expect(described_class.migrate("555-1234")).to be_nil
+    end
+
+    it "rejects junk" do
+      expect(described_class.migrate("N/A")).to be_nil
+      expect(described_class.migrate("123")).to be_nil
+      expect(described_class.migrate("")).to be_nil
+      expect(described_class.migrate(nil)).to be_nil
+    end
+
+    it "rejects non-NANP numbers" do
+      expect(described_class.migrate("+44 20 7946 0018")).to be_nil
+    end
+  end
+
+  describe ".migratable?" do
+    it "is true for a matchable value" do
+      expect(described_class.migratable?("604-555-0100")).to be true
+    end
+
+    it "is false for an unmatchable value" do
+      expect(described_class.migratable?("N/A")).to be false
+    end
+  end
+
+  describe ".e164" do
+    it "composes NANP" do
+      expect(described_class.e164("1", "604-555-0100")).to eq("+16045550100")
+    end
+
+    it "returns nil when not plausible" do
+      expect(described_class.e164("1", "555-1234")).to be_nil
+    end
+  end
+end
