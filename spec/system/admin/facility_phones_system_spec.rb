@@ -49,8 +49,9 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_selector(
-      "a[title='Make primary'][href='#{make_primary_admin_facility_phone_path(facility, phone)}']"
+    expect(page).to have_link(
+      "Make primary",
+      href: make_primary_admin_facility_phone_path(facility, phone)
     )
   end
 
@@ -59,7 +60,7 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_no_selector("a[title='Make primary']")
+    expect(page).to have_no_link("Make primary")
   end
 
   it "renders the review helper" do
