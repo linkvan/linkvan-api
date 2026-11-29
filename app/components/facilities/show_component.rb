@@ -355,4 +355,8 @@ class Facilities::ShowComponent < ViewComponent::Base
       end
     end
   end
+
+  class PhonesCardComponent < ShowComponentBase
+    delegate :phones, to: :facility
+  end
 end

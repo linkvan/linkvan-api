@@ -131,7 +131,7 @@ class Admin::FacilitiesController < Admin::BaseController
   end
 
   def load_facility
-    @facility = Facility.with_associations.find(params[:id])
+    @facility = Facility.with_associations.includes(:phones).find(params[:id])
   end
 
   def load_services_dropdown

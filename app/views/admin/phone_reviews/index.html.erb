@@ -1,0 +1,54 @@
+<div class="container">
+    <div class="level">
+        <div class="level-left">
+            <h1 class="title">Phone review</h1>
+        </div>
+    </div>
+
+    <p class="content">
+        Facilities below have a legacy phone value that was not copied into the structured phone list.
+        Add a number here if it is usable; the legacy value is never changed.
+    </p>
+
+    <% if @facilities.empty? %>
+        <p class="notification is-success">Nothing to review.</p>
+    <% else %>
+        <table class="table is-fullwidth is-striped">
+            <thead>
+                <tr>
+                    <th>Facility</th>
+                    <th>Legacy phone</th>
+                    <th>Add phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% @facilities.each do |facility| %>
+                    <tr>
+                        <td><%= link_to facility.name, admin_facility_path(facility) %></td>
+                        <td><code><%= facility.phone %></code></td>
+                        <td>
+                            <%= form_with model: [:admin, facility, FacilityPhone.new],
+                                          url: admin_facility_phones_path(facility, return_to: "phone_reviews"),
+                                          method: :post do |form| %>
+                                <div class="field is-grouped">
+                                    <div class="control">
+                                        <%= form.select :country_code, PhoneNumbers::COUNTRIES, {} %>
+                                    </div>
+                                    <div class="control is-expanded">
+                                        <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
+                                    </div>
+                                    <div class="control">
+                                        <%= form.text_field :extension, class: "input", placeholder: "ext." %>
+                                    </div>
+                                    <div class="control">
+                                        <%= form.submit "Add", class: "button is-small is-primary" %>
+                                    </div>
+                                </div>
+                            <% end %>
+                        </td>
+                    </tr>
+                <% end %>
+            </tbody>
+        </table>
+    <% end %>
+</div>

@@ -1,0 +1,81 @@
+<%= render Shared::CardComponent.new(title: 'Phones', card_id: "facility_phones_#{facility.id}") do |card| %>
+    <% if phones.empty? && facility.phone.present? %>
+        <p class="help mb-3">
+            Legacy phone: <code><%= facility.phone %></code> — not copied to the structured list yet.
+        </p>
+    <% end %>
+
+    <% phones.each_with_index do |phone, index| %>
+        <div class="container has-borders mb-3">
+            <%= form_with model: [:admin, facility, phone],
+                          url: admin_facility_phone_path(facility, phone),
+                          method: :patch do |form| %>
+                <div class="columns is-multiline is-variable is-1 py-2">
+                    <div class="column is-3">
+                        <div class="select is-fullwidth">
+                            <%= form.select :country_code, PhoneNumbers::COUNTRIES %>
+                        </div>
+                    </div>
+
+                    <div class="column is-3">
+                        <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
+                    </div>
+
+                    <div class="column is-2">
+                        <%= form.text_field :extension, class: "input", placeholder: "ext." %>
+                    </div>
+
+                    <div class="column is-3">
+                        <%= form.text_field :notes, class: "input", placeholder: "Notes" %>
+                    </div>
+
+                    <div class="column is-1">
+                        <%= form.submit "Save", class: "button is-small is-primary" %>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <% if index.positive? %>
+                        <%= link_to "Make primary",
+                                    make_primary_admin_facility_phone_path(facility, phone),
+                                    class: "button is-small is-light",
+                                    data: { turbo_method: :patch } %>
+                    <% end %>
+
+                    <%= link_to "Remove",
+                                admin_facility_phone_path(facility, phone),
+                                class: "button is-small is-danger is-light",
+                                data: { turbo_method: :delete, turbo_confirm: "Remove this phone number?" } %>
+                </div>
+            <% end %>
+        </div>
+    <% end %>
+
+    <%= form_with model: [:admin, facility, FacilityPhone.new],
+                  url: admin_facility_phones_path(facility),
+                  method: :post do |form| %>
+        <div class="columns is-multiline is-variable is-1 py-2">
+            <div class="column is-3">
+                <div class="select is-fullwidth">
+                    <%= form.select :country_code, PhoneNumbers::COUNTRIES %>
+                </div>
+            </div>
+
+            <div class="column is-3">
+                <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
+            </div>
+
+            <div class="column is-2">
+                <%= form.text_field :extension, class: "input", placeholder: "ext." %>
+            </div>
+
+            <div class="column is-3">
+                <%= form.text_field :notes, class: "input", placeholder: "Notes" %>
+            </div>
+
+            <div class="column is-1">
+                <%= form.submit "Add", class: "button is-small is-primary" %>
+            </div>
+        </div>
+    <% end %>
+<% end %>
