@@ -68,6 +68,21 @@ module PhoneNumbers
     migrate_with_reason(value).first
   end
 
+  # Human-readable number. NANP numbers get the familiar 604-555-0100 shape;
+  # anything else keeps its national text with the country code in front.
+  def format(country_code, number)
+    value = number.to_s
+    digits = value.gsub(/[^0-9]/, "")
+    return value if digits.empty?
+
+    return "+#{country_code} #{value}" unless country_code == "1"
+
+    digits = digits[1..] if digits.length == 11 && digits.start_with?("1")
+    return value unless digits.length == 10
+
+    "#{digits[0, 3]}-#{digits[3, 3]}-#{digits[6, 4]}"
+  end
+
   # Best-effort E.164 for a stored row. nil when the value cannot be trusted.
   def e164(country_code, number)
     return nil unless number.to_s.match?(FacilityPhone::NUMBER_FORMAT)

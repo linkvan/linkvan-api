@@ -62,9 +62,21 @@ RSpec.describe FacilityPhone, type: :model do
     end
   end
 
+  describe "#formatted" do
+    it "formats a NANP number" do
+      phone.assign_attributes(country_code: "1", number: "604.555.0100")
+      expect(phone.formatted).to eq("604-555-0100")
+    end
+
+    it "prefixes a non-NANP country code" do
+      phone.assign_attributes(country_code: "44", number: "20 7946 0018")
+      expect(phone.formatted).to eq("+44 20 7946 0018")
+    end
+  end
+
   describe "#display" do
-    it "returns the number" do
-      phone.number = "604-555-0100"
+    it "returns the formatted number" do
+      phone.assign_attributes(country_code: "1", number: "604.555.0100")
       phone.extension = nil
       expect(phone.display).to eq("604-555-0100")
     end

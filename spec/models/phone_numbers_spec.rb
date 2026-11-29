@@ -116,4 +116,21 @@ RSpec.describe PhoneNumbers do
       expect(described_class.e164("1", "555-1234")).to be_nil
     end
   end
+
+  describe ".format" do
+    it "formats NANP numbers" do
+      expect(described_class.format("1", "6045550100")).to eq("604-555-0100")
+      expect(described_class.format("1", "604.555.0100")).to eq("604-555-0100")
+      expect(described_class.format("1", "1-604-555-0100")).to eq("604-555-0100")
+    end
+
+    it "prefixes a non-NANP country code" do
+      expect(described_class.format("44", "20 7946 0018")).to eq("+44 20 7946 0018")
+    end
+
+    it "returns the raw text when it cannot format" do
+      expect(described_class.format("1", "555-1234")).to eq("555-1234")
+      expect(described_class.format("1", "N/A")).to eq("N/A")
+    end
+  end
 end
