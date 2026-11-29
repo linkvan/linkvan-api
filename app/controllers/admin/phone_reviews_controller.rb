@@ -2,7 +2,7 @@
 
 class Admin::PhoneReviewsController < Admin::BaseController
   def index
-    @facilities = Facility.where("btrim(coalesce(phone, '')) <> ''")
+    @facilities = Facility.kept.where("btrim(coalesce(phone, '')) <> ''")
                           .where.missing(:phones)
                           .order(:name)
   end

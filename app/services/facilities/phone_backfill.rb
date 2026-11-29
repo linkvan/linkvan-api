@@ -42,7 +42,7 @@ class Facilities::PhoneBackfill < ApplicationService
   private
 
   def facilities
-    Facility.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)
+    Facility.kept.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)
   end
 
   def migrate_facility(facility, parts)

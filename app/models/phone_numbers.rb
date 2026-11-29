@@ -29,16 +29,12 @@ module PhoneNumbers
     str = value.to_s.squish
     return [default, str] unless str.start_with?("+")
 
-    return ["1", str.sub(/\A\+\s*1/, "").squish] if nanp_prefix?(str)
+    # Any +1 number is NANP; strip the country code and an optional first separator.
+    return ["1", str.sub(/\A\+\s*1[\s.-]*/, "").squish] if str.match?(/\A\+\s*1/)
 
     match = str.match(/\A\+\s*([1-9][0-9]{0,2})[\s(.-]?(.*)\z/m)
 
     match ? [match[1], match[2].squish] : [default, str]
-  end
-
-  # "+1" followed by a separator, or by exactly ten national digits (then optional text).
-  def nanp_prefix?(str)
-    str.match?(/\A\+\s*1(?=[\s(.-])/) || str.match?(/\A\+1[0-9]{10}(?:\D|\z)/)
   end
 
   # Returns [parts, nil] for a value that needs no human interpretation, or [nil, reason].

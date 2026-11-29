@@ -114,7 +114,7 @@ class External::VancouverCity::FacilityBuilder < ApplicationService
       return
     end
 
-    primary = facility.phones.find_by(position: 0) || facility.phones.build(position: 0)
+    primary = facility.phones.detect { |phone| phone.position.zero? } || facility.phones.build(position: 0)
     primary.assign_attributes(parts)
   end
 end

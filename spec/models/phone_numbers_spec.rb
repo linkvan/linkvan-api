@@ -16,6 +16,11 @@ RSpec.describe PhoneNumbers do
       expect(described_class.split_country("+16045550100")).to eq(%w[1 6045550100])
     end
 
+    it "lifts a +1 number with separators after the country code" do
+      expect(described_class.split_country("+1604 555 0100")).to eq(["1", "604 555 0100"])
+      expect(described_class.split_country("+1-604-555-0100")).to eq(%w[1 604-555-0100])
+    end
+
     it "squishes surrounding whitespace" do
       expect(described_class.split_country("  +1 604 555 0100  ")).to eq(["1", "604 555 0100"])
     end
@@ -35,6 +40,11 @@ RSpec.describe PhoneNumbers do
     it "accepts a compact +1 number" do
       expect(described_class.migrate("+16045550100"))
         .to eq(country_code: "1", number: "6045550100", extension: nil)
+    end
+
+    it "accepts a +1 number with a separator after the country code" do
+      expect(described_class.migrate("+1604-555-0100"))
+        .to eq(country_code: "1", number: "604-555-0100", extension: nil)
     end
 
     it "accepts an 11-digit value with a leading 1" do
