@@ -54,10 +54,38 @@ describe FacilitySerializer do
 
       let(:call) { described_class.call(facility, complete: true) }
       let(:facility) { now_open_facility }
-      let(:expected_keys) { Facility.attribute_names + %w[schedule zone services welcomes] }
+      let(:expected_keys) { Facility.attribute_names + %w[schedule zone services welcomes phones] }
 
       it { expect(returned_keys.count).to eq(expected_keys.count) }
       it { is_expected.to match_array(expected_keys) }
+    end
+
+    context "with phones" do
+      let(:facility) { create(:facility) }
+
+      before do
+        create(:facility_phone, facility: facility, number: "604-555-0100", extension: "214", notes: "Reception")
+      end
+
+      it "serializes the phone list" do
+        expect(returned_data[:phones]).to contain_exactly(
+          a_hash_including(
+            number: "604-555-0100",
+            extension: "214",
+            e164: "+16045550100",
+            notes: "Reception"
+          )
+        )
+      end
+    end
+
+    context "when not complete" do
+      let(:call) { described_class.call(facility, complete: false) }
+      let(:facility) { create(:facility) }
+
+      it "does not include phones" do
+        expect(returned_data).not_to have_key(:phones)
+      end
     end
 
     context "when facility is always closed" do
