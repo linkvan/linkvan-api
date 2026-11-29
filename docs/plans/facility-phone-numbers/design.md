@@ -297,9 +297,10 @@ value); the review helper only lists facilities with no rows. Parsed parts never
 column, alongside Services and Welcomes:
 
 - A list ordered by `(position, id)` displays each number in its formatted shape (NANP
-  `604-555-0100`, others `+44 …`), with the extension beside it and notes on their own line. The
-  primary row shows a filled star; other rows show an outlined star button that promotes them, plus
-  **Edit** and **Remove** icons on the same line as the number.
+  `604-555-0100`, others `+44 …`), with the extension beside it and notes on their own line. The number
+  is a `tel:` link built from `e164`; when `e164` is nil it is plain text. The primary row shows a filled
+  star; other rows show an outlined star button that promotes them, plus **Edit** and **Remove** icons on
+  the same line as the notes.
 - The card header has an **Add Phone** button. Add and edit open a `Shared::ModalCardComponent` with
   country select (default `+1`, stores digits), number, extension and notes. The same modal pattern as
   the services notes editor.
