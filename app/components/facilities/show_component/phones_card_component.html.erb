@@ -32,12 +32,10 @@
                             <% if phone.position.zero? %>
                                 <span class="tag is-light">Primary</span>
                             <% else %>
-                                <%= link_to make_primary_admin_facility_phone_path(facility, phone),
-                                            class: "button is-white",
-                                            title: "Make primary",
-                                            data: { turbo_method: :patch } do %>
-                                    <span class="icon"><i class="fas fa-star"></i></span>
-                                <% end %>
+                                <%= link_to "Make primary",
+                                            make_primary_admin_facility_phone_path(facility, phone),
+                                            class: "button is-small is-light",
+                                            data: { turbo_method: :patch } %>
                             <% end %>
 
                             <span class="button is-white" title="Edit phone" data-modal-id="phone_modal_<%= phone.id %>">
