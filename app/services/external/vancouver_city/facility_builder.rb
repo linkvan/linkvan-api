@@ -29,6 +29,7 @@ class External::VancouverCity::FacilityBuilder < ApplicationService
     return Result.new(data: ResultData.new, errors: errors) if invalid?
 
     facility.assign_attributes(facility_data_from_record)
+    build_phone
 
     # Build facility services
     service_builder = ::External::VancouverCity::FacilityServiceBuilder.new(facility: facility, fields: record, api_key: api_key)
@@ -96,5 +97,15 @@ class External::VancouverCity::FacilityBuilder < ApplicationService
       verified: true,
       external_id: mapper.external_id(api_key)
     }.compact
+  end
+
+  # The legacy phone column keeps the raw value. Parsed parts only feed the
+  # structured list; a value that cannot be parsed is logged and skipped.
+  def build_phone
+    parts = PhoneNumbers.migrate(mapper.phone)
+    return if parts.blank?
+
+    primary = facility.phones.ordered.first || facility.phones.build(position: 0)
+    primary.assign_attributes(parts)
   end
 end

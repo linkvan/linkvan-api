@@ -114,6 +114,14 @@ RSpec.describe External::VancouverCity::FacilityBuilder, type: :service do
         expect(result_facility.verified).to be true
       end
 
+      it "builds a structured primary phone" do
+        result_facility = builder.call.data[:facility]
+
+        expect(result_facility.phones.size).to eq(1)
+        expect(result_facility.phones.first.number).to eq("604-123-4567")
+        expect(result_facility.phones.first.country_code).to eq("1")
+      end
+
       it "builds notes from multiple fields" do
         result = builder.call
         result_facility = result.data[:facility]
@@ -252,6 +260,7 @@ RSpec.describe External::VancouverCity::FacilityBuilder, type: :service do
         expect(result_facility.address).to be_nil
         expect(result_facility.phone).to be_nil
         expect(result_facility.website).to be_nil
+        expect(result_facility.phones).to be_empty
       end
     end
 
