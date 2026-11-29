@@ -22,7 +22,11 @@ class FacilityPhone < ApplicationRecord
     PhoneNumbers.e164(country_code, number)
   end
 
+  def formatted
+    PhoneNumbers.format(country_code, number)
+  end
+
   def display
-    extension.present? ? "#{number} ext. #{extension}" : number
+    extension.present? ? "#{formatted} ext. #{extension}" : formatted
   end
 end

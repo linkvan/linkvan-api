@@ -44,6 +44,14 @@ RSpec.describe "Facility phones", type: :system do
     expect(page).to have_content("604-555-0199")
   end
 
+  it "shows the formatted number" do
+    create(:facility_phone, facility: facility, number: "604.555.0100")
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_content("604-555-0100")
+  end
+
   it "offers Make primary for a row that is not primary" do
     phone = create(:facility_phone, facility: facility, position: 1)
 

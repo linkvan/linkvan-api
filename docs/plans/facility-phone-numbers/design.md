@@ -140,8 +140,10 @@ class FacilityPhone < ApplicationRecord
 
   def e164 = PhoneNumbers.e164(country_code, number)   # nil when not trustworthy
 
+  def formatted = PhoneNumbers.format(country_code, number)
+
   def display
-    extension.present? ? "#{number} ext. #{extension}" : number
+    extension.present? ? "#{formatted} ext. #{extension}" : formatted
   end
 end
 ```
@@ -205,6 +207,20 @@ module PhoneNumbers
   end
 
   def migrate(value) = migrate_with_reason(value).first
+
+  # 604-555-0100 for NANP; "+44 20 7946 0018" for other countries.
+  def format(country_code, number)
+    value = number.to_s
+    digits = value.gsub(/[^0-9]/, "")
+    return value if digits.empty?
+
+    return "+#{country_code} #{value}" unless country_code == "1"
+
+    digits = digits[1..] if digits.length == 11 && digits.start_with?("1")
+    return value unless digits.length == 10
+
+    "#{digits[0, 3]}-#{digits[3, 3]}-#{digits[6, 4]}"
+  end
 
   def e164(country_code, number)
     return nil unless number.to_s.match?(FacilityPhone::NUMBER_FORMAT)
@@ -280,9 +296,10 @@ value); the review helper only lists facilities with no rows. Parsed parts never
 **Phones card on the facility view.** The facility show page gets a "Phones" card in the right-hand
 column, alongside Services and Welcomes:
 
-- A table ordered by `(position, id)` displays each number with its extension and notes. The primary row
-  shows a filled star; other rows show an outlined star button that promotes them, plus **Edit** and
-  **Remove** icons.
+- A list ordered by `(position, id)` displays each number in its formatted shape (NANP
+  `604-555-0100`, others `+44 …`), with the extension beside it and notes on their own line. The
+  primary row shows a filled star; other rows show an outlined star button that promotes them, plus
+  **Edit** and **Remove** icons on the same line as the number.
 - The card header has an **Add Phone** button. Add and edit open a `Shared::ModalCardComponent` with
   country select (default `+1`, stores digits), number, extension and notes. The same modal pattern as
   the services notes editor.

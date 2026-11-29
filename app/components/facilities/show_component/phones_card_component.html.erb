@@ -8,55 +8,52 @@
     <% end %>
 
     <% if phones.any? %>
-        <table class="table is-fullwidth is-hoverable is-vertically-centered">
-            <tbody>
-                <% phones.each do |phone| %>
-                    <tr>
-                        <td>
-                            <span class="icon-text">
-                                <span class="icon"><i class="fas fa-phone"></i></span>
-                                <span>
-                                    <strong><%= phone.number %></strong>
-                                    <% if phone.extension.present? %>
-                                        <span class="has-text-grey">ext. <%= phone.extension %></span>
-                                    <% end %>
-                                </span>
+        <% phones.each do |phone| %>
+            <div class="container has-borders mb-2">
+                <div class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-flex-start">
+                    <div class="is-flex-grow-1 pr-2">
+                        <span class="icon-text">
+                            <span class="icon"><i class="fas fa-phone"></i></span>
+                            <span class="has-text-weight-semibold"><%= phone.formatted %></span>
+                        </span>
+
+                        <% if phone.extension.present? %>
+                            <span class="has-text-grey is-size-7">ext. <%= phone.extension %></span>
+                        <% end %>
+                    </div>
+
+                    <div class="buttons are-small mb-0">
+                        <% if phone.position.zero? %>
+                            <span class="button is-white" title="Primary phone">
+                                <span class="icon has-text-warning"><i class="fas fa-star"></i></span>
                             </span>
-
-                            <% if phone.notes.present? %>
-                                <p class="help"><%= phone.notes %></p>
+                        <% else %>
+                            <%= link_to make_primary_admin_facility_phone_path(facility, phone),
+                                        class: "button is-white",
+                                        title: "Make primary",
+                                        data: { turbo_method: :patch } do %>
+                                <span class="icon"><i class="far fa-star"></i></span>
                             <% end %>
-                        </td>
+                        <% end %>
 
-                        <td class="has-text-right is-narrow">
-                            <% if phone.position.zero? %>
-                                <span class="icon has-text-warning" title="Primary phone">
-                                    <i class="fas fa-star"></i>
-                                </span>
-                            <% else %>
-                                <%= link_to make_primary_admin_facility_phone_path(facility, phone),
-                                            class: "button is-white",
-                                            title: "Make primary",
-                                            data: { turbo_method: :patch } do %>
-                                    <span class="icon"><i class="far fa-star"></i></span>
-                                <% end %>
-                            <% end %>
+                        <span class="button is-white" title="Edit phone" data-modal-id="phone_modal_<%= phone.id %>">
+                            <span class="icon"><i class="fas fa-edit"></i></span>
+                        </span>
 
-                            <span class="button is-white" title="Edit phone" data-modal-id="phone_modal_<%= phone.id %>">
-                                <span class="icon"><i class="fas fa-edit"></i></span>
-                            </span>
+                        <%= link_to admin_facility_phone_path(facility, phone),
+                                    class: "button is-white has-text-danger",
+                                    title: "Remove phone",
+                                    data: { turbo_method: :delete, turbo_confirm: "Remove this phone number?" } do %>
+                            <span class="icon"><i class="fas fa-trash"></i></span>
+                        <% end %>
+                    </div>
+                </div>
 
-                            <%= link_to admin_facility_phone_path(facility, phone),
-                                        class: "button is-white has-text-danger",
-                                        title: "Remove phone",
-                                        data: { turbo_method: :delete, turbo_confirm: "Remove this phone number?" } do %>
-                                <span class="icon"><i class="fas fa-trash"></i></span>
-                            <% end %>
-                        </td>
-                    </tr>
+                <% if phone.notes.present? %>
+                    <p class="help mt-2"><%= phone.notes %></p>
                 <% end %>
-            </tbody>
-        </table>
+            </div>
+        <% end %>
     <% elsif facility.phone.blank? %>
         <p class="has-text-grey">No phone numbers yet.</p>
     <% end %>
