@@ -458,6 +458,16 @@ RSpec.describe External::VancouverCity::FacilityBuilder, type: :service do
         expect(result_facility.name).to eq("Test Fountain")
         expect(result_facility.external_id).to eq("12345")
       end
+
+      it "updates the position-0 phone in place" do
+        create(:facility_phone, facility: facility, position: 0, number: "555-000-0000")
+
+        result_facility = builder.call.data[:facility]
+        result_facility.save!
+
+        expect(result_facility.reload.phones.size).to eq(1)
+        expect(result_facility.phones.first.number).to eq("604-123-4567")
+      end
     end
 
     context "when service does not exist" do

@@ -168,14 +168,11 @@ module PhoneNumbers
     str = value.to_s.squish
     return [default, str] unless str.start_with?("+")
 
-    return ["1", str.sub(/\A\+\s*1/, "").squish] if nanp_prefix?(str)
+    # Any +1 number is NANP; strip the country code and an optional first separator.
+    return ["1", str.sub(/\A\+\s*1[\s.-]*/, "").squish] if str.match?(/\A\+\s*1/)
 
     match = str.match(/\A\+\s*([1-9][0-9]{0,2})[\s(.-]?(.*)\z/m)
     match ? [match[1], match[2].squish] : [default, str]
-  end
-
-  def nanp_prefix?(str)
-    str.match?(/\A\+\s*1(?=[\s(.-])/) || str.match?(/\A\+1[0-9]{10}(?:\D|\z)/)
   end
 
   # [parts, nil] when the value needs no interpretation, [nil, reason] otherwise.
@@ -261,7 +258,7 @@ path, and no change to the rest of the sync pipeline. Separately, it resolves th
 facility.assign_attributes(phone: mapper.phone)          # unchanged, raw
 
 if (parts = PhoneNumbers.migrate(mapper.phone))
-  primary = facility.phones.find_by(position: 0) || facility.phones.build(position: 0)
+  primary = facility.phones.detect { |phone| phone.position == 0 } || facility.phones.build(position: 0)
   primary.assign_attributes(parts)
 else
   Rails.logger.warn("vancouver sync phone unmigratable ...")
@@ -292,9 +289,9 @@ Welcomes:
 
 **Review helper.** A standalone page, deliberately separate from the facilities index:
 
-- `GET /admin/phone_reviews` (`Admin::PhoneReviewsController#index`) lists facilities with a non-blank
+- `GET /admin/phone_reviews` (`Admin::PhoneReviewsController#index`) lists kept facilities with a non-blank
   `phone` and no `facility_phones` row:
-  `Facility.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)`.
+  `Facility.kept.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)`.
 - Columns: facility name (link to its show page), the legacy value, and an inline **Add phone** form
   (country + number + extension) that posts to the phones controller with `return_to=phone_reviews`
   (whitelisted, not a free-form redirect).
@@ -333,7 +330,7 @@ Complete payload only (`GET /api/facilities/:id`); list payloads are unchanged.
 1. DDL migration above — additive, reversible via `drop_table`, no table rewrite.
 2. Backfill in a **service + rake task**, not the migration:
    `Facilities::PhoneBackfill.call(dry_run: true)` reports counts and samples; the apply run inserts one
-   row per facility where `PhoneNumbers.migrate(phone)` returns parts, using `insert_all` with the
+   row per kept facility where `PhoneNumbers.migrate(phone)` returns parts, using `insert_all` with the
    returned `number` and `extension`.
    - `migrate` lifts an explicit `+1`, splits a trailing `ext`/`x`/`#` + digits into `extension`, and
      keeps the rest verbatim.
@@ -459,7 +456,7 @@ is optional.
 4. Admin: phones card on the facility show page and the standalone review helper. The facility edit form
    keeps its single `phone` field.
 5. Vancouver sync keeps its `phone:` write and also upserts the position-0 phone.
-6. Backfill (dry run, then apply) from a one-off dyno: one row per facility where
+6. Backfill (dry run, then apply) from a one-off dyno: one row per kept facility where
    `PhoneNumbers.migrate` returns parts. Verify: every inserted row derives an `e164`; skipped values are
    logged and counted and stay exactly where they are.
 7. Nothing else changes: the CSV exporter still uses the legacy `Phone` column, and no code removes or

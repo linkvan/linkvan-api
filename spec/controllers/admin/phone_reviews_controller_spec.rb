@@ -23,5 +23,14 @@ RSpec.describe Admin::PhoneReviewsController do
       expect(assigns(:facilities)).to contain_exactly(needs_review)
       expect(response).to have_http_status(:success)
     end
+
+    it "excludes discarded facilities" do
+      discarded = create(:facility, phone: "555-1234")
+      discarded.discard
+
+      get :index
+
+      expect(assigns(:facilities)).not_to include(discarded)
+    end
   end
 end

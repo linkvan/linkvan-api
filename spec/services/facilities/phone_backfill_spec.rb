@@ -39,6 +39,15 @@ RSpec.describe Facilities::PhoneBackfill, type: :service do
       expect(blank.reload.phones).to be_empty
     end
 
+    it "skips discarded facilities" do
+      discarded = create(:facility, phone: "604-555-0123")
+      discarded.discard
+
+      described_class.call
+
+      expect(discarded.reload.phones).to be_empty
+    end
+
     it "returns the counts and samples" do
       data = described_class.call.data
 
