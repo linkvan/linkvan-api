@@ -4,12 +4,13 @@ class FacilityPhone < ApplicationRecord
   # Digits plus the usual visual separators. No letters, no leading "+".
   NUMBER_FORMAT = /\A[0-9()\-.\s]+\z/
   COUNTRY_CODE_FORMAT = /\A[1-9][0-9]{0,2}\z/
+  MAX_NUMBER_LENGTH = 64
 
   belongs_to :facility, inverse_of: :phones, touch: true
 
   normalizes :number, with: ->(value) { value&.squish }
 
-  validates :number, presence: true, length: { maximum: 64 }
+  validates :number, presence: true, length: { maximum: MAX_NUMBER_LENGTH }
   validates :number, format: { with: NUMBER_FORMAT, message: "is not a phone number" }
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
