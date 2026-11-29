@@ -18,6 +18,12 @@
 
 <div class='columns'>
     <div class='column'>
+        <%= render PhonesCardComponent.new(facility: facility) %>
+    </div>
+</div>
+
+<div class='columns'>
+    <div class='column'>
         <%= render ScheduleCardComponent.new(facility: facility) %>
 
         <%= render LocationCardComponent.new(facility: facility) %>

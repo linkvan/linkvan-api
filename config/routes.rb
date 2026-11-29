@@ -56,7 +56,14 @@ Rails.application.routes.draw do
       resources :services, only: %i[create update destroy], controller: :facility_services
       resources :welcomes, only: %i[create destroy], controller: :facility_welcomes
       resources :locations, only: %i[index new create], controller: :facility_locations
+      resources :phones, only: %i[create update destroy], controller: :facility_phones do
+        member do
+          patch :make_primary
+        end
+      end
     end
+
+    resources :phone_reviews, only: :index
 
     resources :alerts
     resources :notices

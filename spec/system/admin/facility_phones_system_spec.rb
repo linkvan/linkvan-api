@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+require_relative "../../support/shared_contexts/admin_authentication"
+
+RSpec.describe "Facility phones", type: :system do
+  include_context "with admin authentication"
+
+  let!(:facility) { create(:facility, name: "Phone Test Facility", phone: nil) }
+  let(:card_selector) { "#facility_phones_#{facility.id}" }
+
+  it "shows the phones card" do
+    visit admin_facility_path(facility)
+
+    expect(page).to have_css(card_selector)
+    expect(page).to have_content("Phones")
+  end
+
+  it "adds a phone number" do
+    visit admin_facility_path(facility)
+
+    within(card_selector) do
+      fill_in "facility_phone[number]", with: "604-555-0100"
+      fill_in "facility_phone[extension]", with: "214"
+      click_button "Add"
+    end
+
+    expect(page).to have_content("Phone added successfully")
+    expect(page).to have_xpath(
+      "//input[@name='facility_phone[number]' and @value='604-555-0100']"
+    )
+  end
+
+  it "renders the review helper" do
+    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
+
+    visit admin_phone_reviews_path
+
+    expect(page).to have_content("Phone review")
+    expect(page).to have_content("555-1234")
+    expect(page).to have_link("Phone Test Facility")
+  end
+end
