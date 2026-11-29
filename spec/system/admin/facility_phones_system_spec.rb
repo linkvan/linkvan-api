@@ -31,6 +31,20 @@ RSpec.describe "Facility phones", type: :system do
     )
   end
 
+  it "updates a phone number" do
+    create(:facility_phone, facility: facility, number: "604-555-0100")
+
+    visit admin_facility_path(facility)
+
+    within("#{card_selector} .has-borders", match: :first) do
+      fill_in "facility_phone[number]", with: "604-555-0199"
+      click_button "Save"
+    end
+
+    expect(page).to have_content("Phone updated successfully")
+    expect(facility.reload.phones.first.number).to eq("604-555-0199")
+  end
+
   it "renders the review helper" do
     facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
 
@@ -39,5 +53,18 @@ RSpec.describe "Facility phones", type: :system do
     expect(page).to have_content("Phone review")
     expect(page).to have_content("555-1234")
     expect(page).to have_link("Phone Test Facility")
+  end
+
+  it "adds a number from the review helper and keeps the legacy value" do
+    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
+
+    visit admin_phone_reviews_path
+
+    fill_in "facility_phone[number]", with: "604-555-0100"
+    click_button "Add"
+
+    expect(page).to have_content("Phone added successfully")
+    expect(page).to have_content("Nothing to review")
+    expect(facility.reload.phone).to eq("555-1234")
   end
 end

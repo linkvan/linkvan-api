@@ -44,7 +44,7 @@ RSpec.describe Facilities::PhoneBackfill, type: :service do
 
       expect(data[:migrated_count]).to eq(2)
       expect(data[:skipped_count]).to eq(1)
-      expect(data[:skipped_samples].first).to include(id: unmatchable.id, phone: "N/A")
+      expect(data[:skipped_samples].first).to include(id: unmatchable.id, phone: "N/A", reason: :charset)
     end
 
     it "does not write on a dry run" do
@@ -62,7 +62,7 @@ RSpec.describe Facilities::PhoneBackfill, type: :service do
 
       described_class.call
 
-      expect(Rails.logger).to have_received(:warn).with(/skipped facility_id=#{unmatchable.id}/)
+      expect(Rails.logger).to have_received(:warn).with(/skipped facility_id=#{unmatchable.id}.*reason=charset/)
     end
   end
 end

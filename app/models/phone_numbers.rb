@@ -26,35 +26,48 @@ module PhoneNumbers
 
   # "+16045550100" => ["1", "6045550100"]; anything without a leading "+" keeps the default.
   def split_country(value, default: DEFAULT_COUNTRY_CODE)
-    match = value.to_s.match(/\A\+\s*([1-9][0-9]{0,2})\s*(.*)\z/m)
+    str = value.to_s.squish
+    return [default, str] unless str.start_with?("+")
 
-    match ? [match[1], match[2]] : [default, value.to_s]
+    return ["1", str.sub(/\A\+\s*1/, "").squish] if nanp_prefix?(str)
+
+    match = str.match(/\A\+\s*([1-9][0-9]{0,2})[\s(.-]?(.*)\z/m)
+
+    match ? [match[1], match[2].squish] : [default, str]
   end
 
-  # Returns the parts for a value that needs no human interpretation, otherwise nil.
-  # Used by the backfill and the external sync only.
-  def migrate(value)
-    country_code, rest = split_country(value)
-    return nil unless country_code == "1"
+  # "+1" followed by a separator, or by exactly ten national digits (then optional text).
+  def nanp_prefix?(str)
+    str.match?(/\A\+\s*1(?=[\s(.-])/) || str.match?(/\A\+1[0-9]{10}(?:\D|\z)/)
+  end
 
+  # Returns [parts, nil] for a value that needs no human interpretation, or [nil, reason].
+  # Used by the backfill and the external sync only.
+  def migrate_with_reason(value)
+    str = value.to_s.squish
+    return [nil, :blank] if str.blank?
+
+    country_code, rest = split_country(str)
+    return [nil, :country] unless country_code == "1"
+
+    rest = rest.squish
     extension = nil
     if (match = rest.match(EXTENSION_SUFFIX))
       extension = match[1]
-      rest = match.pre_match
+      rest = match.pre_match.squish
     end
 
-    rest = rest.squish
-    return nil unless rest.match?(FacilityPhone::NUMBER_FORMAT)
+    return [nil, :charset] unless rest.match?(FacilityPhone::NUMBER_FORMAT)
 
     digits = rest.gsub(/[^0-9]/, "")
     digits = digits[1..] if digits.length == 11 && digits.start_with?("1")
-    return nil unless digits.length == 10
+    return [nil, :digits] unless digits.length == 10
 
-    { country_code: country_code, number: rest, extension: extension }
+    [{ country_code: country_code, number: rest, extension: extension }, nil]
   end
 
-  def migratable?(value)
-    !migrate(value).nil?
+  def migrate(value)
+    migrate_with_reason(value).first
   end
 
   # Best-effort E.164 for a stored row. nil when the value cannot be trusted.
