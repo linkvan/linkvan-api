@@ -52,6 +52,23 @@ RSpec.describe "Facility phones", type: :system do
     expect(page).to have_content("604-555-0100")
   end
 
+  it "links the number for dialling" do
+    create(:facility_phone, facility: facility, number: "604-555-0100")
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_link("604-555-0100", href: "tel:+16045550100")
+  end
+
+  it "does not link a number without an e164" do
+    create(:facility_phone, facility: facility, number: "555-1234")
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_content("555-1234")
+    expect(page).to have_no_link("555-1234")
+  end
+
   it "offers Make primary for a row that is not primary" do
     phone = create(:facility_phone, facility: facility, position: 1)
 
