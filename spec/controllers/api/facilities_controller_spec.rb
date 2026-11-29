@@ -99,6 +99,22 @@ RSpec.describe Api::FacilitiesController do # , type: :request do
         end
       end
 
+      describe "phones" do
+        let(:load_data) do
+          verified_facility.tap do |facility|
+            create(:facility_phone, facility: facility, number: "604-555-0100",
+                                    extension: "214", notes: "Reception")
+          end
+        end
+
+        it do
+          expect(facility_content[:phones]).to contain_exactly(
+            a_hash_including(number: "604-555-0100", extension: "214",
+                             e164: "+16045550100", notes: "Reception")
+          )
+        end
+      end
+
       it do
         expect(site_stats_content).to match(
           a_hash_including(last_updated: verified_facility.updated_at.as_json)

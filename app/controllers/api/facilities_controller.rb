@@ -35,7 +35,7 @@ class Api::FacilitiesController < Api::BaseController
   private
 
   def load_facility
-    @facility = Facility.find(params[:id])
+    @facility = Facility.includes(:phones).find(params[:id])
   end
 
   def load_facilities

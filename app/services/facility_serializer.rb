@@ -24,6 +24,7 @@ class FacilitySerializer < ApplicationService
     data[:services] = hashify_services
     data[:zone] = hashify_zone(@facility.zone)
     data[:schedule] = hashify_schedules
+    data[:phones] = hashify_phones if @complete.present?
 
     Result.new(data: data.symbolize_keys)
   end
@@ -40,6 +41,18 @@ class FacilitySerializer < ApplicationService
         key: facility_service.key,
         name: facility_service.name,
         note: facility_service.note
+      }
+    end
+  end
+
+  def hashify_phones
+    @facility.phones.map do |phone|
+      {
+        id: phone.id,
+        number: phone.number,
+        extension: phone.extension,
+        e164: phone.e164,
+        notes: phone.notes
       }
     end
   end
