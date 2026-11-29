@@ -123,3 +123,4 @@ Overall:             ███████████████████�
 | 2026-11-29 | Review round 1 fixes: compact +1 parsing, skip reasons, sync position/logging, factory position, specs/docs | Assistant |
 | 2026-11-29 | Review round 2 fixes: +1 separators, `.kept` filtering, sync update spec/detect, leading-dash strip | Assistant |
 | 2026-11-29 | Review round 3 fixes: make-primary link based on position, 64-char guard, design/tracker sync | Assistant |
+| 2026-11-29 | Review round 4 fixes: preload phones in the syncer; unique field ids in the phones card | Assistant |
