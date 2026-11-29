@@ -102,10 +102,19 @@ class External::VancouverCity::FacilityBuilder < ApplicationService
   # The legacy phone column keeps the raw value. Parsed parts only feed the
   # structured list; a value that cannot be parsed is logged and skipped.
   def build_phone
-    parts = PhoneNumbers.migrate(mapper.phone)
-    return if parts.blank?
+    return if mapper.phone.blank?
 
-    primary = facility.phones.ordered.first || facility.phones.build(position: 0)
+    parts = PhoneNumbers.migrate(mapper.phone)
+
+    unless parts
+      Rails.logger.warn(
+        "vancouver sync phone unmigratable external_id=#{facility.external_id.inspect} " \
+        "phone=#{mapper.phone.inspect}"
+      )
+      return
+    end
+
+    primary = facility.phones.find_by(position: 0) || facility.phones.build(position: 0)
     primary.assign_attributes(parts)
   end
 end

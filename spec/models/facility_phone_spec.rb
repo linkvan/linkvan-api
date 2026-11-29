@@ -14,7 +14,7 @@ RSpec.describe FacilityPhone, type: :model do
     it "rejects letters in the number" do
       phone.number = "1-800-FLOWERS"
       expect(phone).not_to be_valid
-      expect(phone.errors[:number]).to include("is invalid")
+      expect(phone.errors[:number]).to include("is not a phone number")
     end
 
     it "rejects a negative position" do

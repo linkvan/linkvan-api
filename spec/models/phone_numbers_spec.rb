@@ -8,8 +8,16 @@ RSpec.describe PhoneNumbers do
       expect(described_class.split_country("604-555-0100")).to eq(%w[1 604-555-0100])
     end
 
-    it "lifts an explicit country code" do
+    it "lifts an explicit country code with a separator" do
       expect(described_class.split_country("+44 20 7946 0018")).to eq(["44", "20 7946 0018"])
+    end
+
+    it "lifts a compact +1 number" do
+      expect(described_class.split_country("+16045550100")).to eq(%w[1 6045550100])
+    end
+
+    it "squishes surrounding whitespace" do
+      expect(described_class.split_country("  +1 604 555 0100  ")).to eq(["1", "604 555 0100"])
     end
   end
 
@@ -22,6 +30,11 @@ RSpec.describe PhoneNumbers do
     it "accepts a leading +1" do
       expect(described_class.migrate("+1 604 555 0100"))
         .to eq(country_code: "1", number: "604 555 0100", extension: nil)
+    end
+
+    it "accepts a compact +1 number" do
+      expect(described_class.migrate("+16045550100"))
+        .to eq(country_code: "1", number: "6045550100", extension: nil)
     end
 
     it "accepts an 11-digit value with a leading 1" do
@@ -37,6 +50,11 @@ RSpec.describe PhoneNumbers do
     it "splits x and # extensions" do
       expect(described_class.migrate("604-555-0100x214")[:extension]).to eq("214")
       expect(described_class.migrate("604-555-0100 #214")[:extension]).to eq("214")
+    end
+
+    it "splits an extension with trailing whitespace" do
+      expect(described_class.migrate("  604-555-0100 ext 214  "))
+        .to eq(country_code: "1", number: "604-555-0100", extension: "214")
     end
 
     it "rejects letters" do
@@ -59,13 +77,16 @@ RSpec.describe PhoneNumbers do
     end
   end
 
-  describe ".migratable?" do
-    it "is true for a matchable value" do
-      expect(described_class.migratable?("604-555-0100")).to be true
+  describe ".migrate_with_reason" do
+    it "classifies why a value was skipped" do
+      expect(described_class.migrate_with_reason("N/A").last).to eq(:charset)
+      expect(described_class.migrate_with_reason("+44 20 7946 0018").last).to eq(:country)
+      expect(described_class.migrate_with_reason("555-1234").last).to eq(:digits)
+      expect(described_class.migrate_with_reason(nil).last).to eq(:blank)
     end
 
-    it "is false for an unmatchable value" do
-      expect(described_class.migratable?("N/A")).to be false
+    it "returns no reason for a match" do
+      expect(described_class.migrate_with_reason("604-555-0100").last).to be_nil
     end
   end
 

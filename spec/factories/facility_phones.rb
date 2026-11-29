@@ -4,7 +4,11 @@ FactoryBot.define do
 
     country_code { "1" }
     number { "604-555-0100" }
-    sequence(:position)
+    position { 0 }
+
+    trait :secondary do
+      position { 1 }
+    end
 
     trait :with_extension do
       extension { "214" }

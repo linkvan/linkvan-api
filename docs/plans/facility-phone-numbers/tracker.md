@@ -120,3 +120,4 @@ Overall:             ███████████████████�
 |------|--------|--------|
 | 2026-11-29 | Initial plan creation | Assistant |
 | 2026-11-29 | Implementation complete; full suite + rubocop green | Assistant |
+| 2026-11-29 | Review round 1 fixes: compact +1 parsing, skip reasons, sync position/logging, factory position, specs/docs | Assistant |

@@ -370,6 +370,24 @@ RSpec.describe External::VancouverCity::FacilityBuilder, type: :service do
           expect(result_facility.phone).to eq("604-555-5678")
         end
       end
+
+      context "when the phone cannot be parsed" do
+        let(:record) do
+          {
+            "name" => "Vanity Phone Test",
+            "phone" => "1-800-FLOWERS",
+            "geo_point_2d" => { "lat" => 49.2827, "lon" => -123.1207 }
+          }
+        end
+
+        it "keeps the raw phone and adds no structured row" do
+          result = builder.call
+          result_facility = result.data[:facility]
+
+          expect(result_facility.phone).to eq("1-800-FLOWERS")
+          expect(result_facility.phones).to be_empty
+        end
+      end
     end
 
     context "with website field variations" do

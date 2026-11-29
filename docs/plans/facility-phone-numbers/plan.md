@@ -64,7 +64,7 @@ Design: [design.md](design.md)
 #### 1.3 `PhoneNumbers` helper
 - **Priority:** CRITICAL
 - **Location:** `app/models/phone_numbers.rb`
-- **Description:** `split_country`, `migrate`, `migratable?`, `e164`, country list.
+- **Description:** `split_country`, `migrate`/`migrate_with_reason`, `e164`, country list.
 - **Status:** Complete
 
 #### 1.4 `Facility has_many :phones`

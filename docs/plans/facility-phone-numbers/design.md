@@ -49,7 +49,7 @@ current JSON API or the admin UI, and without a data-cleansing campaign blocking
 - Other consumers of the column: `Facilities::CsvExporter` (CSV "Phone"), `External::VancouverCity::FacilityBuilder`
   (assigns `phone:` on sync), and the facility show component
   ([app/components/facilities/show_component/details_card_component.html.erb:67](../../../app/components/facilities/show_component/details_card_component.html.erb:67)).
-- `Facility` squishes values in `before_validation :clean_data` ([app/models/facility.rb:156](../../../app/models/facility.rb:156)).
+- `Facility` squishes values in `before_validation :clean_data` ([app/models/facility.rb:158](../../../app/models/facility.rb:158)).
 
 ### Repo facts that constrain the design
 
@@ -159,40 +159,50 @@ back into it.
 # app/models/phone_numbers.rb (or lib/)
 module PhoneNumbers
   DEFAULT_COUNTRY_CODE = "1"
+  EXTENSION_SUFFIX = /\s*(?:ext\.?|extension|x|#)\s*([0-9]{1,10})\z/i
 
   module_function
 
   # "+16045550100" => ["1", "6045550100"]; anything without a leading "+" keeps the default.
   def split_country(value, default: DEFAULT_COUNTRY_CODE)
-    match = value.to_s.match(/\A\+\s*([1-9][0-9]{0,2})\s*(.*)\z/m)
+    str = value.to_s.squish
+    return [default, str] unless str.start_with?("+")
 
-    match ? [match[1], match[2]] : [default, value.to_s]
+    return ["1", str.sub(/\A\+\s*1/, "").squish] if nanp_prefix?(str)
+
+    match = str.match(/\A\+\s*([1-9][0-9]{0,2})[\s(.-]?(.*)\z/m)
+    match ? [match[1], match[2].squish] : [default, str]
   end
 
-  EXTENSION_SUFFIX = /\s*(?:ext\.?|extension|x|#)\s*([0-9]{1,10})\z/i
+  def nanp_prefix?(str)
+    str.match?(/\A\+\s*1(?=[\s(.-])/) || str.match?(/\A\+1[0-9]{10}(?:\D|\z)/)
+  end
 
-  # Returns the parts when the value needs no human interpretation, otherwise nil.
-  def migrate(value)
-    country_code, rest = split_country(value)
-    return nil unless country_code == "1"
+  # [parts, nil] when the value needs no interpretation, [nil, reason] otherwise.
+  def migrate_with_reason(value)
+    str = value.to_s.squish
+    return [nil, :blank] if str.blank?
 
+    country_code, rest = split_country(str)
+    return [nil, :country] unless country_code == "1"
+
+    rest = rest.squish
     extension = nil
     if (match = rest.match(EXTENSION_SUFFIX))
       extension = match[1]
-      rest = match.pre_match
+      rest = match.pre_match.squish
     end
-    rest = rest.squish
 
-    return nil unless rest.match?(FacilityPhone::NUMBER_FORMAT)
+    return [nil, :charset] unless rest.match?(FacilityPhone::NUMBER_FORMAT)
 
     digits = rest.gsub(/[^0-9]/, "")
     digits = digits[1..] if digits.length == 11 && digits.start_with?("1")
-    return nil unless digits.length == 10
+    return [nil, :digits] unless digits.length == 10
 
-    { country_code: country_code, number: rest, extension: extension }
+    [{ country_code: country_code, number: rest, extension: extension }, nil]
   end
 
-  def migratable?(value) = !migrate(value).nil?
+  def migrate(value) = migrate_with_reason(value).first
 
   def e164(country_code, number)
     return nil unless number.to_s.match?(FacilityPhone::NUMBER_FORMAT)
@@ -234,7 +244,7 @@ Consequences:
 
 - `number` is never rewritten. The admin sees what they typed on the next edit.
 - New input with letters fails validation with "is not a phone number".
-- Values that don't match `migratable?` are **not** copied into the table; they stay in
+- Values that don't match `migrate` are **not** copied into the table; they stay in
   `facilities.phone` and the facility has no `phones` entries until an admin adds one through the new UI.
 - Migrated rows always have an `e164`; anything left behind has no link, which is exactly the review
   signal.
@@ -251,13 +261,16 @@ path, and no change to the rest of the sync pipeline. Separately, it resolves th
 facility.assign_attributes(phone: mapper.phone)          # unchanged, raw
 
 if (parts = PhoneNumbers.migrate(mapper.phone))
-  primary = facility.phones.ordered.first || facility.phones.build(position: 0)
+  primary = facility.phones.find_by(position: 0) || facility.phones.build(position: 0)
   primary.assign_attributes(parts)
+else
+  Rails.logger.warn("vancouver sync phone unmigratable ...")
 end
 ```
 
 A value that does not migrate is logged and skipped for `phones`, but the raw value is still in
-`phone`, so an admin can see and correct it through the review helper. Parsed parts never flow back into
+`phone`. If the facility already had a structured primary, that row is left as-is (the last resolvable
+value); the review helper only lists facilities with no rows. Parsed parts never flow back into
 `phone`.
 
 ### Admin UI
@@ -480,7 +493,8 @@ frontend (#67):
   letters (`nil`), empty.
 - Request/controller: `GET /api/facilities/:id` returns ordered `phones` and unchanged `phone`;
   `GET /api/facilities` payload is byte-compatible with today.
-- Admin system spec: add, edit, remove and make primary from the facility view card.
+- Admin system spec: card render, add and edit; review-page add removes the row and leaves the legacy
+  value. Remove and make primary are covered by the controller spec because they are Turbo links.
 - Review page: `/admin/phone_reviews` returns only facilities with a non-blank legacy `phone` and no
   phones; the inline add removes the row and leaves the legacy value untouched.
 - Service: `PhoneNumbers.migrate` returns the parts for `604-555-0100`, `(604) 555-0100`,

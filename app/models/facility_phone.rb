@@ -10,7 +10,7 @@ class FacilityPhone < ApplicationRecord
   normalizes :number, with: ->(value) { value&.squish }
 
   validates :number, presence: true, length: { maximum: 64 }
-  validates :number, format: { with: NUMBER_FORMAT }
+  validates :number, format: { with: NUMBER_FORMAT, message: "is not a phone number" }
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

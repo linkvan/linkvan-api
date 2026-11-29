@@ -18,12 +18,12 @@ class Facilities::PhoneBackfill < ApplicationService
 
   def call
     facilities.find_each do |facility|
-      parts = PhoneNumbers.migrate(facility.phone)
+      parts, reason = PhoneNumbers.migrate_with_reason(facility.phone)
 
       if parts
         migrate_facility(facility, parts)
       else
-        skip_facility(facility)
+        skip_facility(facility, reason)
       end
     end
 
@@ -65,11 +65,13 @@ class Facilities::PhoneBackfill < ApplicationService
     )
   end
 
-  def skip_facility(facility)
+  def skip_facility(facility, reason)
     @skipped_count += 1
-    @skipped_samples << { id: facility.id, phone: facility.phone } if skipped_samples.size < SAMPLE_LIMIT
+    sample = { id: facility.id, phone: facility.phone, reason: reason }
+    @skipped_samples << sample if skipped_samples.size < SAMPLE_LIMIT
     Rails.logger.warn(
-      "facility_phone backfill skipped facility_id=#{facility.id} phone=#{facility.phone.inspect}"
+      "facility_phone backfill skipped facility_id=#{facility.id} " \
+      "phone=#{facility.phone.inspect} reason=#{reason}"
     )
   end
 end
