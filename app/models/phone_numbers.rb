@@ -53,6 +53,8 @@ module PhoneNumbers
       rest = match.pre_match.squish
     end
 
+    return [nil, :charset] if rest.length > FacilityPhone::MAX_NUMBER_LENGTH
+
     return [nil, :charset] unless rest.match?(FacilityPhone::NUMBER_FORMAT)
 
     digits = rest.gsub(/[^0-9]/, "")

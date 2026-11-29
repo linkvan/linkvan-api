@@ -123,13 +123,16 @@ invariant this issue asks for. `(facility_id, position)` also covers the FK look
 # app/models/facility_phone.rb
 class FacilityPhone < ApplicationRecord
   NUMBER_FORMAT = /\A[0-9()\-.\s]+\z/   # digits and the usual visual separators; no letters, no "+"
+  COUNTRY_CODE_FORMAT = /\A[1-9][0-9]{0,2}\z/
+  MAX_NUMBER_LENGTH = 64
 
   belongs_to :facility, inverse_of: :phones, touch: true
 
   normalizes :number, with: ->(value) { value&.squish }
 
-  validates :number, presence: true, length: { maximum: 64 }
-  validates :number, format: { with: NUMBER_FORMAT }
+  validates :number, presence: true, length: { maximum: MAX_NUMBER_LENGTH }
+  validates :number, format: { with: NUMBER_FORMAT, message: "is not a phone number" }
+  validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
@@ -189,6 +192,8 @@ module PhoneNumbers
       extension = match[1]
       rest = match.pre_match.squish
     end
+
+    return [nil, :charset] if rest.length > FacilityPhone::MAX_NUMBER_LENGTH
 
     return [nil, :charset] unless rest.match?(FacilityPhone::NUMBER_FORMAT)
 
@@ -490,8 +495,9 @@ frontend (#67):
   letters (`nil`), empty.
 - Request/controller: `GET /api/facilities/:id` returns ordered `phones` and unchanged `phone`;
   `GET /api/facilities` payload is byte-compatible with today.
-- Admin system spec: card render, add and edit; review-page add removes the row and leaves the legacy
-  value. Remove and make primary are covered by the controller spec because they are Turbo links.
+- Admin system spec: card render, add and edit; make-primary link offered for non-primary rows;
+  review-page add removes the row and leaves the legacy value. The make-primary action itself is covered
+  by the controller spec because it is a Turbo link.
 - Review page: `/admin/phone_reviews` returns only facilities with a non-blank legacy `phone` and no
   phones; the inline add removes the row and leaves the legacy value untouched.
 - Service: `PhoneNumbers.migrate` returns the parts for `604-555-0100`, `(604) 555-0100`,

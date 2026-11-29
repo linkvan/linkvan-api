@@ -45,6 +45,25 @@ RSpec.describe "Facility phones", type: :system do
     expect(facility.reload.phones.first.number).to eq("604-555-0199")
   end
 
+  it "offers Make primary for a row that is not primary" do
+    phone = create(:facility_phone, facility: facility, position: 1)
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_link(
+      "Make primary",
+      href: make_primary_admin_facility_phone_path(facility, phone)
+    )
+  end
+
+  it "does not offer Make primary for the primary row" do
+    create(:facility_phone, facility: facility, position: 0)
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_no_link("Make primary")
+  end
+
   it "renders the review helper" do
     facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
 

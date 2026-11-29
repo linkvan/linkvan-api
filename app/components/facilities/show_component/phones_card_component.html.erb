@@ -5,7 +5,7 @@
         </p>
     <% end %>
 
-    <% phones.each_with_index do |phone, index| %>
+    <% phones.each do |phone| %>
         <div class="container has-borders mb-3">
             <%= form_with model: [:admin, facility, phone],
                           url: admin_facility_phone_path(facility, phone),
@@ -35,7 +35,7 @@
                 </div>
 
                 <div class="buttons">
-                    <% if index.positive? %>
+                    <% unless phone.position.zero? %>
                         <%= link_to "Make primary",
                                     make_primary_admin_facility_phone_path(facility, phone),
                                     class: "button is-small is-light",

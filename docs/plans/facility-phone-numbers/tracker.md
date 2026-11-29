@@ -121,3 +121,5 @@ Overall:             ███████████████████�
 | 2026-11-29 | Initial plan creation | Assistant |
 | 2026-11-29 | Implementation complete; full suite + rubocop green | Assistant |
 | 2026-11-29 | Review round 1 fixes: compact +1 parsing, skip reasons, sync position/logging, factory position, specs/docs | Assistant |
+| 2026-11-29 | Review round 2 fixes: +1 separators, `.kept` filtering, sync update spec/detect, leading-dash strip | Assistant |
+| 2026-11-29 | Review round 3 fixes: make-primary link based on position, 64-char guard, design/tracker sync | Assistant |

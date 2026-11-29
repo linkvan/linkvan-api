@@ -75,6 +75,13 @@ RSpec.describe PhoneNumbers do
       expect(described_class.migrate("555-1234")).to be_nil
     end
 
+    it "rejects a value longer than the column cap" do
+      value = "6045550100#{'-' * 60}"
+
+      expect(described_class.migrate(value)).to be_nil
+      expect(described_class.migrate_with_reason(value).last).to eq(:charset)
+    end
+
     it "rejects junk" do
       expect(described_class.migrate("N/A")).to be_nil
       expect(described_class.migrate("123")).to be_nil
