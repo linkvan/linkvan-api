@@ -8,7 +8,8 @@ RSpec.describe Admin::FacilitiesController do
 
   # Stub Devise authentication methods
   before do
-    allow(controller).to receive_messages(authenticate_user!: true, current_user: admin_user, user_signed_in?: true)
+    sign_in admin_user
+    allow(controller).to receive_messages(current_user: admin_user, user_signed_in?: true)
   end
 
   def stub_facility_find_with(facility)

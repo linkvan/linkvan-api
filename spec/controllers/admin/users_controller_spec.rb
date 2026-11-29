@@ -12,7 +12,8 @@ RSpec.describe Admin::UsersController do
 
   # Stub Devise authentication methods (common pattern from facilities_controller_spec)
   before do
-    allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true)
+    sign_in super_admin
+    allow(controller).to receive_messages(user_signed_in?: true)
   end
 
   describe "GET #index" do
@@ -575,7 +576,7 @@ RSpec.describe Admin::UsersController do
     let(:zone_b) { create(:zone, name: "Zone B") }
 
     before do
-      allow(controller).to receive_messages(user_signed_in?: true, authenticate_user!: true)
+      allow(controller).to receive_messages(user_signed_in?: true)
     end
 
     describe "super_admin permissions" do
@@ -691,7 +692,8 @@ RSpec.describe Admin::PasswordsController do
 
   # Stub Devise authentication methods
   before do
-    allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true)
+    sign_in super_admin
+    allow(controller).to receive_messages(user_signed_in?: true)
   end
 
   describe "GET #new" do
