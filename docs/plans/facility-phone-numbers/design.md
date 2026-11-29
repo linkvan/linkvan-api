@@ -280,8 +280,9 @@ value); the review helper only lists facilities with no rows. Parsed parts never
 **Phones card on the facility view.** The facility show page gets a "Phones" card in the right-hand
 column, alongside Services and Welcomes:
 
-- A table ordered by `(position, id)` displays each number with its extension, notes, and a **Primary**
-  tag. Row actions are a **Make primary** button (when not first), plus **Edit** and **Remove** icons.
+- A table ordered by `(position, id)` displays each number with its extension and notes. The primary row
+  shows a filled star; other rows show an outlined star button that promotes them, plus **Edit** and
+  **Remove** icons.
 - The card header has an **Add Phone** button. Add and edit open a `Shared::ModalCardComponent` with
   country select (default `+1`, stores digits), number, extension and notes. The same modal pattern as
   the services notes editor.

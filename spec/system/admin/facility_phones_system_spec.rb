@@ -49,18 +49,18 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_link(
-      "Make primary",
-      href: make_primary_admin_facility_phone_path(facility, phone)
+    expect(page).to have_selector(
+      "a[title='Make primary'][href='#{make_primary_admin_facility_phone_path(facility, phone)}'] i.far.fa-star"
     )
   end
 
-  it "does not offer Make primary for the primary row" do
+  it "shows a filled star for the primary row" do
     create(:facility_phone, facility: facility, position: 0)
 
     visit admin_facility_path(facility)
 
-    expect(page).to have_no_link("Make primary")
+    expect(page).to have_selector("i.fas.fa-star")
+    expect(page).to have_no_selector("a[title='Make primary']")
   end
 
   it "renders the review helper" do
