@@ -15,6 +15,8 @@ class Facility < ApplicationRecord
   has_many :services, through: :facility_services
   has_many :schedules, class_name: "FacilitySchedule", dependent: :destroy, autosave: true
   has_many :time_slots, through: :schedules
+  has_many :phones, -> { ordered }, class_name: "FacilityPhone",
+                                    dependent: :destroy, inverse_of: :facility, autosave: true
 
   enum :discard_reason, {
     closed: "closed",
