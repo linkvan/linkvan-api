@@ -77,16 +77,18 @@
                 <div class="field">
                     <%= form.label :number, "Phone number", class: "label", for: field_id(phone, :number) %>
                     <div class="control">
-                        <%= form.text_field :number, id: field_id(phone, :number), class: "input",
-                                                    placeholder: "604-555-0100" %>
+                        <%= form.telephone_field :number, id: field_id(phone, :number), class: "input",
+                                                    placeholder: "604-555-0100",
+                                                    inputmode: "tel", autocomplete: "off", required: true %>
                     </div>
                 </div>
 
                 <div class="field">
                     <%= form.label :extension, "Extension", class: "label", for: field_id(phone, :extension) %>
                     <div class="control">
-                        <%= form.text_field :extension, id: field_id(phone, :extension), class: "input",
-                                                       placeholder: "214" %>
+                        <%= form.telephone_field :extension, id: field_id(phone, :extension), class: "input",
+                                                       placeholder: "214",
+                                                       inputmode: "numeric", autocomplete: "off" %>
                     </div>
                 </div>
 
@@ -124,16 +126,18 @@
             <div class="field">
                 <%= form.label :number, "Phone number", class: "label", for: field_id(new_phone, :number) %>
                 <div class="control">
-                    <%= form.text_field :number, id: field_id(new_phone, :number), class: "input",
-                                                placeholder: "604-555-0100" %>
+                    <%= form.telephone_field :number, id: field_id(new_phone, :number), class: "input",
+                                                placeholder: "604-555-0100",
+                                                inputmode: "tel", autocomplete: "off", required: true %>
                 </div>
             </div>
 
             <div class="field">
                 <%= form.label :extension, "Extension", class: "label", for: field_id(new_phone, :extension) %>
                 <div class="control">
-                    <%= form.text_field :extension, id: field_id(new_phone, :extension), class: "input",
-                                                   placeholder: "214" %>
+                    <%= form.telephone_field :extension, id: field_id(new_phone, :extension), class: "input",
+                                                   placeholder: "214",
+                                                   inputmode: "numeric", autocomplete: "off" %>
                 </div>
             </div>
 
