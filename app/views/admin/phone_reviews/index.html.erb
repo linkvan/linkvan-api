@@ -13,42 +13,75 @@
     <% if @facilities.empty? %>
         <p class="notification is-success">Nothing to review.</p>
     <% else %>
-        <table class="table is-fullwidth is-striped">
-            <thead>
-                <tr>
-                    <th>Facility</th>
-                    <th>Legacy phone</th>
-                    <th>Add phone</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% @facilities.each do |facility| %>
-                    <tr>
-                        <td><%= link_to facility.name, admin_facility_path(facility) %></td>
-                        <td><code><%= facility.phone %></code></td>
-                        <td>
-                            <%= form_with model: [:admin, facility, FacilityPhone.new],
-                                          url: admin_facility_phones_path(facility, return_to: "phone_reviews"),
-                                          method: :post do |form| %>
-                                <div class="field is-grouped">
-                                    <div class="control">
-                                        <%= form.select :country_code, PhoneNumbers::COUNTRIES, {} %>
-                                    </div>
-                                    <div class="control is-expanded">
-                                        <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
-                                    </div>
-                                    <div class="control">
-                                        <%= form.text_field :extension, class: "input", placeholder: "ext." %>
-                                    </div>
-                                    <div class="control">
-                                        <%= form.submit "Add", class: "button is-small is-primary" %>
+        <% @facilities.each do |facility| %>
+            <div class="box">
+                <div class="level mb-3">
+                    <div class="level-left">
+                        <div class="level-item">
+                            <%= link_to facility.name, admin_facility_path(facility),
+                                        class: "has-text-weight-semibold" %>
+                        </div>
+                    </div>
+
+                    <div class="level-right">
+                        <div class="level-item">
+                            <span class="tag is-light">Legacy: <code class="ml-1"><%= facility.phone %></code></span>
+                        </div>
+                    </div>
+                </div>
+
+                <%= form_with model: [:admin, facility, FacilityPhone.new],
+                              url: admin_facility_phones_path(facility, return_to: "phone_reviews"),
+                              method: :post do |form| %>
+                    <div class="columns is-multiline is-variable is-2">
+                        <div class="column is-3">
+                            <div class="field">
+                                <%= form.label :country_code, "Country", class: "label is-small" %>
+                                <div class="control">
+                                    <div class="select is-fullwidth">
+                                        <%= form.select :country_code, PhoneNumbers::COUNTRIES %>
                                     </div>
                                 </div>
-                            <% end %>
-                        </td>
-                    </tr>
+                            </div>
+                        </div>
+
+                        <div class="column is-3">
+                            <div class="field">
+                                <%= form.label :number, "Phone number", class: "label is-small" %>
+                                <div class="control">
+                                    <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="column is-2">
+                            <div class="field">
+                                <%= form.label :extension, "Extension", class: "label is-small" %>
+                                <div class="control">
+                                    <%= form.text_field :extension, class: "input", placeholder: "214" %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="column is-2">
+                            <div class="field">
+                                <%= form.label :notes, "Notes", class: "label is-small" %>
+                                <div class="control">
+                                    <%= form.text_field :notes, class: "input", placeholder: "Reception" %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="column is-2 is-flex is-align-items-flex-end">
+                            <div class="field is-fullwidth">
+                                <div class="control">
+                                    <%= form.submit "Add", class: "button is-primary is-fullwidth" %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 <% end %>
-            </tbody>
-        </table>
+            </div>
+        <% end %>
     <% end %>
 </div>
