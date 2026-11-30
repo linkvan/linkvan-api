@@ -8,6 +8,8 @@ class FacilityPhone < ApplicationRecord
 
   belongs_to :facility, inverse_of: :phones, touch: true
 
+  attribute :country_code, default: "1"
+
   normalizes :number, with: ->(value) { value&.squish }
 
   validates :number, presence: true, length: { maximum: MAX_NUMBER_LENGTH }
@@ -15,7 +17,7 @@ class FacilityPhone < ApplicationRecord
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validate :number_must_be_complete, if: -> { number.present? }
+  validate :number_must_be_complete, if: -> { number.present? && number.match?(NUMBER_FORMAT) }
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -25,10 +27,6 @@ class FacilityPhone < ApplicationRecord
 
   def formatted
     PhoneNumbers.format(country_code, number)
-  end
-
-  def display
-    extension.present? ? "#{formatted} ext. #{extension}" : formatted
   end
 
   private

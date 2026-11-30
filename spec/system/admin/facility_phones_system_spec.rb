@@ -65,8 +65,10 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_phone_reviews_path
 
-    fill_in "facility_phone[number]", with: "234"
-    click_button "Add"
+    within("#phone_review_form_#{facility.id}") do
+      fill_in "Phone number", with: "234"
+      click_button "Add"
+    end
 
     expect(page).to have_content("Failed to add phone")
     expect(facility.reload.phones).to be_empty
@@ -83,6 +85,7 @@ RSpec.describe "Facility phones", type: :system do
   end
 
   it "offers Make primary for a row that is not primary" do
+    create(:facility_phone, facility: facility, position: 0)
     phone = create(:facility_phone, facility: facility, position: 1)
 
     visit admin_facility_path(facility)
@@ -101,6 +104,26 @@ RSpec.describe "Facility phones", type: :system do
     expect(page).to have_no_selector("a[title='Make primary']")
   end
 
+  it "treats the first row as primary even without position 0" do
+    create(:facility_phone, facility: facility, position: 1)
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_selector("span[title='Primary phone'] i.fas.fa-star")
+    expect(page).to have_no_selector("a[title='Make primary']")
+  end
+
+  it "wires the modal openers" do
+    phone = create(:facility_phone, facility: facility)
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_selector("button[data-modal-id='phone_modal_new']")
+    expect(page).to have_selector("#phone_modal_new")
+    expect(page).to have_selector("button[data-modal-id='phone_modal_#{phone.id}']")
+    expect(page).to have_selector("#phone_modal_#{phone.id}")
+  end
+
   it "renders the review helper" do
     facility.update!(phone: "555-1234")
 
@@ -116,13 +139,30 @@ RSpec.describe "Facility phones", type: :system do
 
     visit admin_phone_reviews_path
 
-    fill_in "facility_phone[number]", with: "604-555-0100"
-    fill_in "facility_phone[notes]", with: "From review"
-    click_button "Add"
+    within("#phone_review_form_#{facility.id}") do
+      fill_in "Phone number", with: "604-555-0100"
+      fill_in "Notes", with: "From review"
+      click_button "Add"
+    end
 
     expect(page).to have_content("Phone added successfully")
     expect(page).to have_content("Nothing to review")
     expect(facility.reload.phone).to eq("555-1234")
     expect(facility.phones.first.notes).to eq("From review")
+  end
+
+  it "keeps each review form independent" do
+    facility.update!(phone: "555-1234")
+    other = create(:facility, name: "Other Review", phone: "555-0000")
+
+    visit admin_phone_reviews_path
+
+    within("#phone_review_form_#{facility.id}") do
+      fill_in "Phone number", with: "604-555-0100"
+      click_button "Add"
+    end
+
+    expect(facility.reload.phones.count).to eq(1)
+    expect(other.reload.phones).to be_empty
   end
 end

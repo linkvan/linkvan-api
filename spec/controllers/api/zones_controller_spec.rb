@@ -80,7 +80,7 @@ RSpec.describe Api::ZonesController do
     let(:returned_users) { parsed_response[:users] }
 
     before do
-      allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+      sign_in super_admin
       get_list_admin
     end
 
@@ -114,7 +114,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is authenticated admin" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       context "with successful admin addition" do
@@ -149,7 +149,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is not authenticated" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: false)
+        sign_out :user
       end
 
       it { is_expected.to have_http_status(:unauthorized) }
@@ -157,7 +157,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is not an admin" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: non_admin_user)
+        sign_in non_admin_user
       end
 
       it { is_expected.to have_http_status(:unauthorized) }
@@ -165,7 +165,7 @@ RSpec.describe Api::ZonesController do
 
     context "when zone does not exist" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       it "raises ActiveRecord::RecordNotFound" do
@@ -177,7 +177,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user does not exist" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       it "raises ActiveRecord::RecordNotFound" do
@@ -201,7 +201,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is authenticated admin" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       context "with successful admin removal" do
@@ -235,7 +235,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is not authenticated" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: false)
+        sign_out :user
       end
 
       it { is_expected.to have_http_status(:unauthorized) }
@@ -243,7 +243,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user is not an admin" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: non_admin_user)
+        sign_in non_admin_user
       end
 
       it { is_expected.to have_http_status(:unauthorized) }
@@ -251,7 +251,7 @@ RSpec.describe Api::ZonesController do
 
     context "when zone does not exist" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       it "raises ActiveRecord::RecordNotFound" do
@@ -263,7 +263,7 @@ RSpec.describe Api::ZonesController do
 
     context "when user does not exist" do
       before do
-        allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: super_admin)
+        sign_in super_admin
       end
 
       it "raises ActiveRecord::RecordNotFound" do
@@ -280,7 +280,7 @@ RSpec.describe Api::ZonesController do
     context "when accessing list_admin action" do
       context "when user is not authenticated" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: false)
+          sign_out :user
         end
 
         it "returns unauthorized status" do
@@ -291,7 +291,7 @@ RSpec.describe Api::ZonesController do
 
       context "when user is authenticated but not an admin" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: non_admin_user)
+          sign_in non_admin_user
         end
 
         it "returns unauthorized status" do
@@ -304,7 +304,7 @@ RSpec.describe Api::ZonesController do
     context "when accessing add_admin action" do
       context "when user is not authenticated" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: false)
+          sign_out :user
         end
 
         it "returns unauthorized status" do
@@ -315,7 +315,7 @@ RSpec.describe Api::ZonesController do
 
       context "when user is authenticated but not an admin" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: non_admin_user)
+          sign_in non_admin_user
         end
 
         it "returns unauthorized status" do
@@ -328,7 +328,7 @@ RSpec.describe Api::ZonesController do
     context "when accessing remove_admin action" do
       context "when user is not authenticated" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: false)
+          sign_out :user
         end
 
         it "returns unauthorized status" do
@@ -339,7 +339,7 @@ RSpec.describe Api::ZonesController do
 
       context "when user is authenticated but not an admin" do
         before do
-          allow(controller).to receive_messages(authenticate_user!: true, user_signed_in?: true, current_user: non_admin_user)
+          sign_in non_admin_user
         end
 
         it "returns unauthorized status" do

@@ -132,6 +132,8 @@ class FacilityPhone < ApplicationRecord
 
   belongs_to :facility, inverse_of: :phones, touch: true
 
+  attribute :country_code, default: "1"
+
   normalizes :number, with: ->(value) { value&.squish }
 
   validates :number, presence: true, length: { maximum: MAX_NUMBER_LENGTH }
@@ -139,17 +141,13 @@ class FacilityPhone < ApplicationRecord
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validate :number_must_be_complete, if: -> { number.present? }
+  validate :number_must_be_complete, if: -> { number.present? && number.match?(NUMBER_FORMAT) }
 
   scope :ordered, -> { order(:position, :id) }
 
   def e164 = PhoneNumbers.e164(country_code, number)   # nil when not trustworthy
 
   def formatted = PhoneNumbers.format(country_code, number)
-
-  def display
-    extension.present? ? "#{formatted} ext. #{extension}" : formatted
-  end
 
   private
 
@@ -312,9 +310,9 @@ column, alongside Services and Welcomes:
 
 - A list ordered by `(position, id)` displays each number in its formatted shape (NANP
   `604-555-0100`, others `+44 …`), with the extension beside it and notes on their own line. The number
-  is a `tel:` link built from `e164`; when `e164` is nil it is plain text. The primary row shows a filled
-  star; other rows show an outlined star button that promotes them, plus **Edit** and **Remove** icons on
-  the same line as the notes.
+  is a `tel:` link built from `e164`; when `e164` is nil it is plain text. The first ordered row is the
+  primary and shows a filled star; other rows show an outlined star button that promotes them, plus
+  **Edit** and **Remove** icons on the same line as the notes.
 - The card header has an **Add Phone** button. Add and edit open a `Shared::ModalCardComponent` with
   country select (default `+1`, stores digits), number, extension and notes. The same modal pattern as
   the services notes editor.

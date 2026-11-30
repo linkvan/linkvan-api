@@ -28,7 +28,7 @@
                     <p class="help is-flex-grow-1 pr-2 mb-0"><%= phone.notes %></p>
 
                     <div class="buttons are-small mb-0 is-flex-shrink-0">
-                        <% if phone.position.zero? %>
+                        <% if phone == primary_phone %>
                             <span class="button is-white" title="Primary phone">
                                 <span class="icon has-text-warning"><i class="fas fa-star"></i></span>
                             </span>
@@ -41,9 +41,10 @@
                             <% end %>
                         <% end %>
 
-                        <span class="button is-white" title="Edit phone" data-modal-id="phone_modal_<%= phone.id %>">
+                        <button type="button" class="button is-white" title="Edit phone"
+                                data-modal-id="phone_modal_<%= phone.id %>">
                             <span class="icon"><i class="fas fa-edit"></i></span>
-                        </span>
+                        </button>
 
                         <%= link_to admin_facility_phone_path(facility, phone),
                                     class: "button is-white has-text-danger",

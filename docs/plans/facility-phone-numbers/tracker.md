@@ -17,10 +17,8 @@
 |----------|-------|-------------|-------------|-----------|---------|
 | CRITICAL | 10    | 0           | 0           | 10        | 0       |
 | HIGH     | 9     | 0           | 0           | 9         | 0       |
-| MEDIUM   | 1     | 0           | 0           | 0         | 0       |
-| **TOTAL**| **20**| **0**       | **0**       | **19**    | **0**   |
-
-N/A: 1 (manual browser pass, covered by the system spec).
+| MEDIUM   | 1     | 0           | 0           | 1         | 0       |
+| **TOTAL**| **20**| **0**       | **0**       | **20**    | **0**   |
 
 ---
 
@@ -71,8 +69,8 @@ N/A: 1 (manual browser pass, covered by the system spec).
 
 | ID | Priority | Status | File | Notes |
 |----|----------|--------|------|-------|
-| 6.1 | CRITICAL | ✅ Completed | rspec + rubocop | 1950 examples, 0 failures |
-| 6.2 | MEDIUM | ✅ N/A | system spec | Browser pass optional |
+| 6.1 | CRITICAL | ✅ Completed | rspec + rubocop | 1985 examples, 0 failures |
+| 6.2 | MEDIUM | ✅ Completed | system spec | Browser pass covered by the system spec |
 
 ---
 
@@ -96,8 +94,8 @@ Stage 2 (CRITICAL):  ███████████████████�
 Stage 3 (CRITICAL):  ████████████████████ 3/3 items (100%)
 Stage 4 (CRITICAL):  ████████████████████ 5/5 items (100%)
 Stage 5 (HIGH):      ████████████████████ 2/2 items (100%)
-Stage 6 (CRITICAL):  ████████████████████ 2/2 items (100%, 1 N/A)
-Overall:             ████████████████████ 19/19 items (100%)
+Stage 6 (CRITICAL):  ████████████████████ 2/2 items (100%)
+Overall:             ████████████████████ 20/20 items (100%)
 ```
 
 ---
@@ -124,3 +122,4 @@ Overall:             ███████████████████�
 | 2026-11-29 | Review round 2 fixes: +1 separators, `.kept` filtering, sync update spec/detect, leading-dash strip | Assistant |
 | 2026-11-29 | Review round 3 fixes: make-primary link based on position, 64-char guard, design/tracker sync | Assistant |
 | 2026-11-29 | Review round 4 fixes: preload phones in the syncer; unique field ids in the phones card | Assistant |
+| 2026-11-30 | Review round 5 fixes: per-facility review ids, modal wiring coverage, primary-first semantics, accessible buttons, country default, validation guard, docs | Assistant |

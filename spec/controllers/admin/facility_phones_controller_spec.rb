@@ -50,6 +50,19 @@ RSpec.describe Admin::FacilityPhonesController do
       end
     end
 
+    context "when returning to the review page with invalid data" do
+      it "redirects to the review page with an alert" do
+        post :create, params: {
+          facility_id: facility.id,
+          return_to: "phone_reviews",
+          facility_phone: { country_code: "1", number: "234" }
+        }
+
+        expect(response).to redirect_to(admin_phone_reviews_path)
+        expect(flash[:alert]).to include("must be a complete phone number")
+      end
+    end
+
     context "with invalid data" do
       let(:params) do
         {
@@ -135,6 +148,15 @@ RSpec.describe Admin::FacilityPhonesController do
       expect(third.reload.position).to eq(0)
       expect(primary.reload.position).to eq(1)
       expect(other.reload.position).to eq(2)
+      expect(response).to redirect_to(admin_facility_path(facility))
+    end
+
+    it "does nothing when the phone is already primary" do
+      patch :make_primary, params: { facility_id: facility.id, id: primary.id }
+
+      expect(primary.reload.position).to eq(0)
+      expect(other.reload.position).to eq(1)
+      expect(third.reload.position).to eq(2)
       expect(response).to redirect_to(admin_facility_path(facility))
     end
   end
