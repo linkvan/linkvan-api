@@ -12,6 +12,30 @@ RSpec.describe Admin::ToolsController do
     allow(controller).to receive_messages(current_user: admin_user, user_signed_in?: true)
   end
 
+  describe "POST #phone_backfill" do
+    before { create(:facility, phone: "604-555-0100") }
+
+    it "previews without creating rows" do
+      expect { post :phone_backfill, params: { dry_run: "true" } }
+        .not_to change(FacilityPhone, :count)
+
+      expect(response).to redirect_to(admin_tools_path)
+      expect(flash[:phone_backfill]).to be_present
+    end
+
+    it "applies the backfill" do
+      expect { post :phone_backfill, params: { dry_run: "false" } }
+        .to change(FacilityPhone, :count).by(1)
+
+      expect(response).to redirect_to(admin_tools_path)
+    end
+
+    it "defaults to a dry run" do
+      expect { post :phone_backfill }
+        .not_to change(FacilityPhone, :count)
+    end
+  end
+
   describe "DELETE #discard_facilities" do
     subject(:discard_facilities) { delete :discard_facilities }
 

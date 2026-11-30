@@ -37,7 +37,7 @@
 | ID | Priority | Status | File | Notes |
 |----|----------|--------|------|-------|
 | 2.1 | CRITICAL | ✅ Completed | `app/services/facilities/phone_backfill.rb` | Dry run, idempotent |
-| 2.2 | HIGH | ✅ Completed | `lib/tasks/facilities_phones.rake` | `facilities:phones:backfill` |
+| 2.2 | HIGH | ✅ Completed | `admin/tools` card | Preview/Apply + counts |
 | 2.3 | HIGH | ✅ Completed | `spec/services/facilities/phone_backfill_spec.rb` | Skips + logging |
 
 ## Stage 3: API
@@ -69,7 +69,7 @@
 
 | ID | Priority | Status | File | Notes |
 |----|----------|--------|------|-------|
-| 6.1 | CRITICAL | ✅ Completed | rspec + rubocop | 1985 examples, 0 failures |
+| 6.1 | CRITICAL | ✅ Completed | rspec + rubocop | 1990 examples, 0 failures |
 | 6.2 | MEDIUM | ✅ Completed | system spec | Browser pass covered by the system spec |
 
 ---
@@ -123,3 +123,4 @@ Overall:             ███████████████████�
 | 2026-11-29 | Review round 3 fixes: make-primary link based on position, 64-char guard, design/tracker sync | Assistant |
 | 2026-11-29 | Review round 4 fixes: preload phones in the syncer; unique field ids in the phones card | Assistant |
 | 2026-11-30 | Review round 5 fixes: per-facility review ids, modal wiring coverage, primary-first semantics, accessible buttons, country default, validation guard, docs | Assistant |
+| 2026-11-30 | Backfill moved from a rake task to an admin Tools card (Preview/Apply); rake task removed | Assistant |

@@ -3,7 +3,21 @@
 class Admin::ToolsController < Admin::BaseController
   before_action :enforce_admin_user
 
-  def index; end
+  def index
+    @phone_backfill = flash[:phone_backfill]&.with_indifferent_access
+  end
+
+  def phone_backfill
+    result = Facilities::PhoneBackfill.call(dry_run: params[:dry_run] != "false")
+
+    redirect_to admin_tools_path,
+                flash: { phone_backfill: result.data },
+                status: :see_other
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to admin_tools_path,
+                alert: "Phone backfill failed: #{e.message}",
+                status: :see_other
+  end
 
   def import_facilities
     api_key = params[:api]
