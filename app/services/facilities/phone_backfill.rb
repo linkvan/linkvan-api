@@ -49,20 +49,7 @@ class Facilities::PhoneBackfill < ApplicationService
     @migrated_count += 1
     return if dry_run
 
-    now = Time.current
-    FacilityPhone.insert_all( # rubocop:disable Rails/SkipsModelValidations
-      [
-        {
-          facility_id: facility.id,
-          country_code: parts[:country_code],
-          number: parts[:number],
-          extension: parts[:extension],
-          position: 0,
-          created_at: now,
-          updated_at: now
-        }
-      ]
-    )
+    FacilityPhone.create!(parts.merge(facility_id: facility.id, position: 0))
   end
 
   def skip_facility(facility, reason)

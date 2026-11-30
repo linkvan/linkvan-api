@@ -319,6 +319,9 @@ column, alongside Services and Welcomes:
   (`position = max + 1`); `make_primary` moves the row to 0 and shifts the rest in one transaction.
 - The existing single `phone` field stays in the facility edit form, unchanged. The card is purely
   additive: a facility can have a legacy `phone`, structured phones, or both.
+- The Details card shows the primary structured phone (position 0), falling back to the legacy `phone`
+  only when the facility has no structured rows. The legacy value is never presented as the primary once
+  a structured list exists.
 
 **Review helper.** A standalone page, deliberately separate from the facilities index:
 
@@ -326,7 +329,7 @@ column, alongside Services and Welcomes:
   **Phone Reviews**, lists kept facilities with a non-blank `phone` and no `facility_phones` row:
   `Facility.kept.where("btrim(coalesce(phone, '')) <> ''").where.missing(:phones)`.
 - Columns: facility name (link to its show page), the legacy value, and an inline **Add phone** form
-  (country + number + extension) that posts to the phones controller with `return_to=phone_reviews`
+  (country + number + extension + notes) that posts to the phones controller with `return_to=phone_reviews`
   (whitelisted, not a free-form redirect).
 - It only adds structured rows. It never reads from or writes to `facilities.phone`, so the column
   remains exactly as it is. Facilities with a junk legacy value can simply stay listed; there is no
@@ -347,12 +350,14 @@ Complete payload only (`GET /api/facilities/:id`); list payloads are unchanged.
 }
 ```
 
-- Array order is the display order; `position` is not exposed.
+- Array order is the display order, sorted by `(position, id)`; the first entry is the primary. `position`
+  is not exposed.
 - `number` is the stored value, so it may not be uniformly formatted. `e164` is the only field safe to
   put in an `href`.
-- `phone` is unchanged: the `facilities.phone` value, exactly as today, and may be `null`. For a
-  sync-sourced facility it stays populated (the sync still writes it) even when `phones` is empty because
-  the mapped value did not resolve — that is how the admin finds it for review.
+- `phone` is the untouched legacy field and is **not** the primary. Consumers use `phones[0]` as the
+  primary and fall back to `phone` only when `phones` is empty. For a sync-sourced facility `phone` stays
+  populated (the sync still writes it) even when `phones` is empty because the mapped value did not
+  resolve — that is how the admin finds it for review.
 - `phones` is additive. #67 uses it when non-empty and `e164` for links. A backfilled row may drop the
   legacy `+1` from its `number` (the country lives in `country_code`), which is fine because `phone`
   still carries the original string.
@@ -363,7 +368,7 @@ Complete payload only (`GET /api/facilities/:id`); list payloads are unchanged.
 1. DDL migration above — additive, reversible via `drop_table`, no table rewrite.
 2. Backfill in a **service + rake task**, not the migration:
    `Facilities::PhoneBackfill.call(dry_run: true)` reports counts and samples; the apply run inserts one
-   row per kept facility where `PhoneNumbers.migrate(phone)` returns parts, using `insert_all` with the
+   row per kept facility where `PhoneNumbers.migrate(phone)` returns parts, using `create!` with the
    returned `number` and `extension`.
    - `migrate` lifts an explicit `+1`, splits a trailing `ext`/`x`/`#` + digits into `extension`, and
      keeps the rest verbatim.
@@ -390,7 +395,7 @@ Complete payload only (`GET /api/facilities/:id`); list payloads are unchanged.
 - Integrity is structural (FK, non-blank, country format, position) not semantic: duplicate numbers and
   odd formatting are allowed by design.
 - Risks: `touch: true` means a phone edit re-sorts the admin list and the API's `updated_at` ordering.
-  `make_primary` rewrites positions in one transaction and touches once at the end. The legacy `phone`
+  `make_primary` updates positions with validated saves in one transaction. The legacy `phone`
   and `phones` can disagree; both are kept during coexistence and #67 prefers `phones`.
 
 ### Trade-offs
