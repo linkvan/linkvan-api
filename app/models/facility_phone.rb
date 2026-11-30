@@ -15,6 +15,7 @@ class FacilityPhone < ApplicationRecord
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validate :number_must_be_complete, if: -> { number.present? }
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -28,5 +29,13 @@ class FacilityPhone < ApplicationRecord
 
   def display
     extension.present? ? "#{formatted} ext. #{extension}" : formatted
+  end
+
+  private
+
+  def number_must_be_complete
+    return if e164.present?
+
+    errors.add(:number, "must be a complete phone number")
   end
 end
