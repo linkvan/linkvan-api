@@ -69,6 +69,25 @@ RSpec.describe Admin::FacilityPhonesController do
         expect(flash[:alert]).to include("Failed")
       end
     end
+
+    context "with an incomplete number" do
+      let(:params) do
+        {
+          facility_id: facility.id,
+          facility_phone: { country_code: "1", number: "234" }
+        }
+      end
+
+      it "does not create a phone" do
+        expect { post :create, params: params }.not_to change(FacilityPhone, :count)
+      end
+
+      it "redirects with the completeness error" do
+        post :create, params: params
+
+        expect(flash[:alert]).to include("must be a complete phone number")
+      end
+    end
   end
 
   describe "PATCH #update" do

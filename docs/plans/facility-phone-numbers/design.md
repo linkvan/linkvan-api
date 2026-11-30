@@ -107,10 +107,14 @@ Column roles:
 |---|---|---|
 | `facility_id` | owner | `integer`, FK `on_delete: :cascade` |
 | `country_code` | form field | digits, no `+`, default `"1"`; the `+` belongs to the derived URI |
-| `number` | display/dial value | verbatim, squished; no format constraint in the DB |
+| `number` | display/dial value | verbatim, squished; format and completeness enforced by the model **and** a DB check |
 | `extension` | attribute | free text; not dialled, not in the URI |
 | `notes` | attribute | free text |
 | `position` | order | 0-based; `(position, id)` is the display order and position 0 is the primary |
+
+A second migration adds `facility_phones_number_complete`, a DB check mirroring the model: allowed
+characters plus 10 digits for `+1` (or 11 with a leading `1`) and 4–14 digits for other countries. A
+write that bypasses the model (raw SQL, `insert_all`) therefore cannot store an implausible number.
 
 Deliberately **not** stored: normalized E.164, parsed national number, vanity spelling, label/kind,
 soft-delete/audit. No unique index: two rows with the same digits are a data-quality issue, not an
@@ -526,6 +530,9 @@ frontend (#67):
 - Model: presence, length, letter rejection, incomplete-number rejection, extension/notes length,
   position validation, `ordered` scope, `e164` for 10-digit NANP, 11-digit with leading 1, `+1` input,
   non-NANP, 7-digit (`nil`), letters (`nil`), empty.
+- Database: `insert_all` with an incomplete number raises the `facility_phones_number_complete` check
+  violation, and the backfill's `create!` path raises `ActiveRecord::RecordInvalid` for a value that
+  fails the model.
 - Request/controller: `GET /api/facilities/:id` returns ordered `phones` and unchanged `phone`;
   `GET /api/facilities` payload is byte-compatible with today.
 - Admin system spec: card render, add and edit; make-primary link offered for non-primary rows;
