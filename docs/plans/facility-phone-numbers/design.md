@@ -325,6 +325,10 @@ column, alongside Services and Welcomes:
   legacy `phone` only when the facility has no structured rows. The legacy value is never presented as
   the primary once a structured list exists.
 
+**Tools card.** The admin Tools page has a **Backfill Facility Phones** card with Preview (dry run) and
+Apply (confirmed). It shows migrated/skipped counts and the first 20 skipped samples, with a link to the
+review helper. The legacy column is never written.
+
 **Review helper.** A standalone page, deliberately separate from the facilities index:
 
 - `GET /admin/phone_reviews` (`Admin::PhoneReviewsController#index`), linked from the admin navigation as
@@ -368,7 +372,7 @@ Complete payload only (`GET /api/facilities/:id`); list payloads are unchanged.
 ### Migration, backfill, rollback
 
 1. DDL migration above — additive, reversible via `drop_table`, no table rewrite.
-2. Backfill in a **service + rake task**, not the migration:
+2. Backfill in a **service + admin Tools card**, not the migration:
    `Facilities::PhoneBackfill.call(dry_run: true)` reports counts and samples; the apply run inserts one
    row per kept facility where `PhoneNumbers.migrate(phone)` returns parts, using `create!` with the
    returned `number` and `extension`.
@@ -496,7 +500,8 @@ is optional.
 4. Admin: phones card on the facility show page and the standalone review helper. The facility edit form
    keeps its single `phone` field.
 5. Vancouver sync keeps its `phone:` write and also upserts the position-0 phone.
-6. Backfill (dry run, then apply) from a one-off dyno: one row per kept facility where
+6. Backfill from **Admin → Tools → Backfill Facility Phones** (Preview, then Apply): one row per kept
+   facility where
    `PhoneNumbers.migrate` returns parts. Verify: every inserted row derives an `e164`; skipped values are
    logged and counted and stay exactly where they are.
 7. Nothing else changes: the CSV exporter still uses the legacy `Phone` column, and no code removes or

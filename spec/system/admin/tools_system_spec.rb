@@ -38,4 +38,22 @@ RSpec.describe "Admin Tools", type: :system do
       expect(tools_page.has_discard_form?).to be true
     end
   end
+
+  describe "phone backfill" do
+    it "displays the card" do
+      tools_page.visit_tools
+      expect(page).to have_content("Backfill Facility Phones")
+    end
+
+    it "previews without creating rows" do
+      create(:facility, phone: "604-555-0100")
+
+      tools_page.visit_tools
+      click_button "Preview"
+
+      expect(page).to have_content("Preview only")
+      expect(page).to have_content("Migrated: 1")
+      expect(FacilityPhone.count).to eq(0)
+    end
+  end
 end

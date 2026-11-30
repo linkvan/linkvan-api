@@ -113,3 +113,82 @@
         </div>
     </div>
 </div>
+
+<hr/>
+
+<div class="container">
+    <h2 class="title is-4">Facility Phones</h2>
+
+    <%= render Shared::CardComponent.new(title: "Backfill Facility Phones") do |card| %>
+        <div class="content">
+            <p class="mb-4">
+                Copies legacy phone values that match the strict rule into the structured phone list.
+                The legacy <code>phone</code> column is never changed. Preview first; re-running only
+                processes facilities without structured phones.
+            </p>
+
+            <div class="field is-grouped">
+                <div class="control">
+                    <%= form_with url: phone_backfill_admin_tools_path, method: :post do |form| %>
+                        <%= form.hidden_field :dry_run, value: "true" %>
+                        <%= form.submit "Preview", class: "button is-light",
+                                        data: { disable_with: "Previewing..." } %>
+                    <% end %>
+                </div>
+
+                <div class="control">
+                    <%= form_with url: phone_backfill_admin_tools_path, method: :post,
+                                  data: { turbo_confirm: "This creates structured phone rows for every matching legacy value. Continue?" } do |form| %>
+                        <%= form.hidden_field :dry_run, value: "false" %>
+                        <%= form.submit "Apply Backfill", class: "button is-primary",
+                                        data: { disable_with: "Applying..." } %>
+                    <% end %>
+                </div>
+            </div>
+
+            <% if @phone_backfill.present? %>
+                <% preview = @phone_backfill[:dry_run] %>
+
+                <div class="notification <%= preview ? "is-info" : "is-success" %> is-light mt-4">
+                    <p class="has-text-weight-semibold">
+                        <%= preview ? "Preview only — no rows were created." : "Backfill applied." %>
+                    </p>
+                    <p>
+                        Migrated: <strong><%= @phone_backfill[:migrated_count] %></strong>
+                        &middot;
+                        Skipped: <strong><%= @phone_backfill[:skipped_count] %></strong>
+                    </p>
+                </div>
+
+                <% if @phone_backfill[:skipped_samples].present? %>
+                    <h3 class="title is-6 mt-4">Skipped samples</h3>
+
+                    <table class="table is-fullwidth is-narrow">
+                        <thead>
+                            <tr>
+                                <th>Facility</th>
+                                <th>Legacy value</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% @phone_backfill[:skipped_samples].each do |sample| %>
+                                <% sample = sample.with_indifferent_access %>
+                                <tr>
+                                    <td><%= link_to sample[:id], admin_facility_path(sample[:id]) %></td>
+                                    <td><code><%= sample[:phone] %></code></td>
+                                    <td><%= sample[:reason] %></td>
+                                </tr>
+                            <% end %>
+                        </tbody>
+                    </table>
+
+                    <p class="mt-2">
+                        <%= link_to "Review skipped values", admin_phone_reviews_path,
+                                    class: "button is-light" %>
+                    </p>
+                <% end %>
+            <% end %>
+        </div>
+    <% end %>
+</div>

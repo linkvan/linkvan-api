@@ -24,7 +24,7 @@ Design: [design.md](design.md)
 - `facility_phones` table with `facility_id`, `country_code`, `number`, `extension`, `notes`, `position`.
 - `FacilityPhone` model, `PhoneNumbers` helper, `Facility has_many :phones`.
 - `phones` array in the complete API payload; `phone` untouched.
-- Backfill service + rake task copying only perfect matches (extension split), logging skips.
+- Backfill service + admin Tools card copying only perfect matches (extension split), logging skips.
 - Admin phones card on the facility show page and a standalone `/admin/phone_reviews` helper.
 - Vancouver sync keeps writing `phone` raw and also upserts the position-0 phone.
 
@@ -86,10 +86,12 @@ Design: [design.md](design.md)
 - **Description:** dry run, `where.missing(:phones)`, `create!`, skip logging, idempotent.
 - **Status:** Complete
 
-#### 2.2 Rake task
+#### 2.2 Admin Tools card
 - **Priority:** HIGH
-- **Location:** `lib/tasks/facilities_phones.rake`
-- **Command:** `bin/rails facilities:phones:backfill` (`DRY_RUN=false` to apply)
+- **Location:** `app/controllers/admin/tools_controller.rb`, `app/views/admin/tools/index.html.erb`,
+  `config/routes.rb`
+- **Command:** Admin → Tools → **Backfill Facility Phones** (Preview, then Apply)
+- **Description:** dry run and apply buttons; shows migrated/skipped counts and skipped samples.
 - **Status:** Complete
 
 #### 2.3 Backfill specs
@@ -168,7 +170,7 @@ Design: [design.md](design.md)
 #### 6.1 Full suite + rubocop
 - **Priority:** CRITICAL
 - **Command:** `bin/rspec` (docker path in this worktree), `bin/rubocop`
-- **Result:** 1985 examples, 0 failures; RuboCop clean on all changed files.
+- **Result:** 1990 examples, 0 failures; RuboCop clean on all changed files.
 - **Status:** Complete
 
 #### 6.2 Browser check
