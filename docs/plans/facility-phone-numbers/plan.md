@@ -58,7 +58,7 @@ Design: [design.md](design.md)
 #### 1.2 `FacilityPhone` model
 - **Priority:** CRITICAL
 - **Location:** `app/models/facility_phone.rb`
-- **Description:** association, squish, format/position validations, `ordered`, `e164`, `display`.
+- **Description:** association, squish, format/position validations, `ordered`, `e164`.
 - **Status:** Complete
 
 #### 1.3 `PhoneNumbers` helper

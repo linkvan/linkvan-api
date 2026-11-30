@@ -110,7 +110,7 @@ Column roles:
 | `number` | display/dial value | verbatim, squished; format and completeness validated by the model |
 | `extension` | attribute | free text; not dialled, not in the URI |
 | `notes` | attribute | free text |
-| `position` | order | 0-based; `(position, id)` is the display order and position 0 is the primary |
+| `position` | order | 0-based; the first ordered row by `(position, id)` is the primary (position 0 in the normal case) |
 
 All application writes go through the model: `create!` in the backfill, `save`/`update` in the
 controllers, `save!` in the sync, and `update!` in `make_primary`. There is no `insert_all` or
@@ -321,9 +321,9 @@ column, alongside Services and Welcomes:
   (`position = max + 1`); `make_primary` moves the row to 0 and shifts the rest in one transaction.
 - The existing single `phone` field stays in the facility edit form, unchanged. The card is purely
   additive: a facility can have a legacy `phone`, structured phones, or both.
-- The Details card shows the primary structured phone (position 0), falling back to the legacy `phone`
-  only when the facility has no structured rows. The legacy value is never presented as the primary once
-  a structured list exists.
+- The Details card shows the first ordered structured phone (by `(position, id)`), falling back to the
+  legacy `phone` only when the facility has no structured rows. The legacy value is never presented as
+  the primary once a structured list exists.
 
 **Review helper.** A standalone page, deliberately separate from the facilities index:
 
@@ -570,4 +570,5 @@ frontend (#67):
    `extension` separately either way.
 8. **CSV** — left unchanged in this design (legacy `Phone` column). Add an `Other Phones` column now for
    consumers that want the structured numbers, or wait until ops ask?
-9. **Primary** — position 0 is primary. Confirm no separate "main" flag is needed.
+9. **Primary** — the first ordered row by `(position, id)` is primary; position 0 is the normal case.
+   Confirm no separate "main" flag is needed.
