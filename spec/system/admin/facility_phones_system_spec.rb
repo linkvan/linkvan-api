@@ -104,10 +104,12 @@ RSpec.describe "Facility phones", type: :system do
     visit admin_phone_reviews_path
 
     fill_in "facility_phone[number]", with: "604-555-0100"
+    fill_in "facility_phone[notes]", with: "From review"
     click_button "Add"
 
     expect(page).to have_content("Phone added successfully")
     expect(page).to have_content("Nothing to review")
     expect(facility.reload.phone).to eq("555-1234")
+    expect(facility.phones.first.notes).to eq("From review")
   end
 end
