@@ -63,7 +63,7 @@ class Shared::CardComponent < ViewComponent::Base
         params[:data] = @data
       end
 
-      return tag.span(button_content, **params) if @path.blank?
+      return tag.button(button_content, type: "button", **params) if @path.blank?
 
       link_to @path, **params do
         button_content

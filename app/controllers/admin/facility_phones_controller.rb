@@ -32,6 +32,9 @@ class Admin::FacilityPhonesController < Admin::BaseController
   end
 
   def make_primary
+    already_primary = "Phone #{@phone.number} is already the primary number for #{@facility.name}."
+    return redirect_after(already_primary) if @phone == @facility.phones.first
+
     FacilityPhone.transaction do
       @phone.update!(position: 0)
 

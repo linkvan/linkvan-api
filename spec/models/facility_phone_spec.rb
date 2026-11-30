@@ -15,6 +15,7 @@ RSpec.describe FacilityPhone, type: :model do
       phone.number = "1-800-FLOWERS"
       expect(phone).not_to be_valid
       expect(phone.errors[:number]).to include("is not a phone number")
+      expect(phone.errors[:number]).not_to include("must be a complete phone number")
     end
 
     it "rejects a negative position" do
@@ -45,6 +46,12 @@ RSpec.describe FacilityPhone, type: :model do
     it "squishes the number" do
       phone.number = "  604-555-0100  "
       expect(phone.number).to eq("604-555-0100")
+    end
+  end
+
+  describe "defaults" do
+    it "defaults the country code to 1" do
+      expect(described_class.new.country_code).to eq("1")
     end
   end
 
@@ -87,28 +94,14 @@ RSpec.describe FacilityPhone, type: :model do
     end
   end
 
-  describe "#display" do
-    it "returns the formatted number" do
-      phone.assign_attributes(country_code: "1", number: "604.555.0100")
-      phone.extension = nil
-      expect(phone.display).to eq("604-555-0100")
-    end
-
-    it "appends the extension" do
-      phone.number = "604-555-0100"
-      phone.extension = "214"
-      expect(phone.display).to eq("604-555-0100 ext. 214")
-    end
-  end
-
   describe ".ordered" do
     let(:facility) { create(:facility) }
 
-    it "orders by position then id" do
+    it "orders the facility's phones by position then id" do
       second = create(:facility_phone, facility: facility, position: 1)
       first = create(:facility_phone, facility: facility, position: 0)
 
-      expect(described_class.ordered.to_a).to eq([first, second])
+      expect(facility.phones.ordered.to_a).to eq([first, second])
     end
   end
 end

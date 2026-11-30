@@ -83,7 +83,7 @@ Design: [design.md](design.md)
 #### 2.1 `Facilities::PhoneBackfill`
 - **Priority:** CRITICAL
 - **Location:** `app/services/facilities/phone_backfill.rb`
-- **Description:** dry run, `where.missing(:phones)`, `insert_all`, skip logging, idempotent.
+- **Description:** dry run, `where.missing(:phones)`, `create!`, skip logging, idempotent.
 - **Status:** Complete
 
 #### 2.2 Rake task
@@ -168,14 +168,14 @@ Design: [design.md](design.md)
 #### 6.1 Full suite + rubocop
 - **Priority:** CRITICAL
 - **Command:** `bin/rspec` (docker path in this worktree), `bin/rubocop`
-- **Result:** 1950 examples, 0 failures; 25 changed files, 0 offenses.
+- **Result:** 1985 examples, 0 failures; RuboCop clean on all changed files.
 - **Status:** Complete
 
 #### 6.2 Browser check
 - **Priority:** MEDIUM
-- **Description:** card rendering and add flow covered by
-  `spec/system/admin/facility_phones_system_spec.rb`. A browser pass is optional.
-- **Status:** N/A (covered by system spec)
+- **Description:** card rendering, modal wiring, add/edit and the review form are covered by
+  `spec/system/admin/facility_phones_system_spec.rb`.
+- **Status:** Complete (covered by system spec)
 
 ---
 

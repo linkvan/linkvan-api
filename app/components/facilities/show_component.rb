@@ -359,6 +359,10 @@ class Facilities::ShowComponent < ViewComponent::Base
   class PhonesCardComponent < ShowComponentBase
     delegate :phones, to: :facility
 
+    def primary_phone
+      @primary_phone ||= phones.first
+    end
+
     private
 
     def field_id(phone, field)
