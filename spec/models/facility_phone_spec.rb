@@ -22,6 +22,19 @@ RSpec.describe FacilityPhone, type: :model do
       expect(phone).not_to be_valid
     end
 
+    it "rejects an incomplete number" do
+      phone.number = "234"
+
+      expect(phone).not_to be_valid
+      expect(phone.errors[:number]).to include("must be a complete phone number")
+    end
+
+    it "rejects a 7-digit local number" do
+      phone.number = "555-1234"
+
+      expect(phone).not_to be_valid
+    end
+
     it "rejects a country code with a plus" do
       phone.country_code = "+1"
       expect(phone).not_to be_valid

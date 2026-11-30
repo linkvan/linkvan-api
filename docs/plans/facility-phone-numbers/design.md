@@ -135,6 +135,7 @@ class FacilityPhone < ApplicationRecord
   validates :country_code, presence: true, format: { with: COUNTRY_CODE_FORMAT }
   validates :extension, length: { maximum: 20 }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validate :number_must_be_complete, if: -> { number.present? }
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -144,6 +145,14 @@ class FacilityPhone < ApplicationRecord
 
   def display
     extension.present? ? "#{formatted} ext. #{extension}" : formatted
+  end
+
+  private
+
+  def number_must_be_complete
+    return if e164.present?
+
+    errors.add(:number, "must be a complete phone number")
   end
 end
 ```
@@ -261,7 +270,8 @@ decision — a missing area code, a foreign plan, a vanity spelling — stays in
 Consequences:
 
 - `number` is never rewritten. The admin sees what they typed on the next edit.
-- New input with letters fails validation with "is not a phone number".
+- New input with letters fails validation with "is not a phone number"; an incomplete number (for
+  example a 3-digit or 7-digit local) fails with "must be a complete phone number".
 - Values that don't match `migrate` are **not** copied into the table; they stay in
   `facilities.phone` and the facility has no `phones` entries until an admin adds one through the new UI.
 - Migrated rows always have an `e164`; anything left behind has no link, which is exactly the review
@@ -508,16 +518,17 @@ frontend (#67):
 
 ## Test plan
 
-- Model: presence, length, letter rejection, extension/notes length, position validation, `ordered`
-  scope, `e164` for 10-digit NANP, 11-digit with leading 1, `+1` input, non-NANP, 7-digit (`nil`),
-  letters (`nil`), empty.
+- Model: presence, length, letter rejection, incomplete-number rejection, extension/notes length,
+  position validation, `ordered` scope, `e164` for 10-digit NANP, 11-digit with leading 1, `+1` input,
+  non-NANP, 7-digit (`nil`), letters (`nil`), empty.
 - Request/controller: `GET /api/facilities/:id` returns ordered `phones` and unchanged `phone`;
   `GET /api/facilities` payload is byte-compatible with today.
 - Admin system spec: card render, add and edit; make-primary link offered for non-primary rows;
   review-page add removes the row and leaves the legacy value. The make-primary action itself is covered
   by the controller spec because it is a Turbo link.
 - Review page: `/admin/phone_reviews` returns only facilities with a non-blank legacy `phone` and no
-  phones; the inline add removes the row and leaves the legacy value untouched.
+  phones; the inline add removes the row and leaves the legacy value untouched; an incomplete number is
+  rejected and leaves the facility in the list.
 - Service: `PhoneNumbers.migrate` returns the parts for `604-555-0100`, `(604) 555-0100`,
   `+1 604 555 0100`, `1-604-555-0100`, `6045550100`; returns `number` + `extension = "214"` for
   `604-555-0100 ext 214`, `604-555-0100x214`, `(604) 555-0100 ext. 214`; returns `nil` for

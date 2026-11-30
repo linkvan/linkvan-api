@@ -60,13 +60,16 @@ RSpec.describe "Facility phones", type: :system do
     expect(page).to have_link("604-555-0100", href: "tel:+16045550100")
   end
 
-  it "does not link a number without an e164" do
-    create(:facility_phone, facility: facility, number: "555-1234")
+  it "rejects an incomplete number from the review helper" do
+    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
 
-    visit admin_facility_path(facility)
+    visit admin_phone_reviews_path
 
-    expect(page).to have_content("555-1234")
-    expect(page).to have_no_link("555-1234")
+    fill_in "facility_phone[number]", with: "234"
+    click_button "Add"
+
+    expect(page).to have_content("Failed to add phone")
+    expect(facility.reload.phones).to be_empty
   end
 
   it "offers Make primary for a row that is not primary" do
