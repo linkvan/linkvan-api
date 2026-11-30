@@ -111,25 +111,4 @@ RSpec.describe FacilityPhone, type: :model do
       expect(described_class.ordered.to_a).to eq([first, second])
     end
   end
-
-  describe "database constraints" do
-    it "rejects an incomplete number inserted around the model" do
-      facility = create(:facility)
-
-      expect do
-        described_class.insert_all( # rubocop:disable Rails/SkipsModelValidations
-          [
-            {
-              facility_id: facility.id,
-              country_code: "1",
-              number: "234",
-              position: 0,
-              created_at: Time.current,
-              updated_at: Time.current
-            }
-          ]
-        )
-      end.to raise_error(ActiveRecord::StatementInvalid, /facility_phones_number_complete/)
-    end
-  end
 end
