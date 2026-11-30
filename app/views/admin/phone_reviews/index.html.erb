@@ -49,8 +49,12 @@
                             <div class="field">
                                 <%= form.label :number, "Phone number", class: "label is-small" %>
                                 <div class="control">
-                                    <%= form.text_field :number, class: "input", placeholder: "604-555-0100" %>
+                                    <%= form.telephone_field :number, class: "input",
+                                                              placeholder: "604-555-0100",
+                                                              inputmode: "tel", autocomplete: "off",
+                                                              required: true %>
                                 </div>
+                                <p class="help">Include the area code.</p>
                             </div>
                         </div>
 
@@ -58,7 +62,9 @@
                             <div class="field">
                                 <%= form.label :extension, "Extension", class: "label is-small" %>
                                 <div class="control">
-                                    <%= form.text_field :extension, class: "input", placeholder: "214" %>
+                                    <%= form.telephone_field :extension, class: "input",
+                                                              placeholder: "214",
+                                                              inputmode: "numeric", autocomplete: "off" %>
                                 </div>
                             </div>
                         </div>
