@@ -33,13 +33,11 @@ class Admin::FacilityPhonesController < Admin::BaseController
 
   def make_primary
     FacilityPhone.transaction do
-      @phone.update_columns(position: 0) # rubocop:disable Rails/SkipsModelValidations
+      @phone.update!(position: 0)
 
       @facility.phones.where.not(id: @phone.id).ordered.each_with_index do |phone, index|
-        phone.update_columns(position: index + 1) # rubocop:disable Rails/SkipsModelValidations
+        phone.update!(position: index + 1)
       end
-
-      @facility.touch # rubocop:disable Rails/SkipsModelValidations
     end
 
     redirect_after "Phone #{@phone.number} is now the primary number for #{@facility.name}."

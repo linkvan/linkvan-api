@@ -79,6 +79,20 @@ describe FacilitySerializer do
       end
     end
 
+    context "with multiple phones" do
+      let(:facility) { create(:facility) }
+
+      before do
+        create(:facility_phone, facility: facility, position: 1, number: "604-555-0199")
+        create(:facility_phone, facility: facility, position: 0, number: "604-555-0100")
+      end
+
+      it "orders them by position" do
+        expect(returned_data[:phones].pluck(:number))
+          .to eq(%w[604-555-0100 604-555-0199])
+      end
+    end
+
     context "when not complete" do
       let(:call) { described_class.call(facility, complete: false) }
       let(:facility) { create(:facility) }

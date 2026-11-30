@@ -61,7 +61,7 @@ RSpec.describe "Facility phones", type: :system do
   end
 
   it "rejects an incomplete number from the review helper" do
-    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
+    facility.update!(phone: "555-1234")
 
     visit admin_phone_reviews_path
 
@@ -70,6 +70,16 @@ RSpec.describe "Facility phones", type: :system do
 
     expect(page).to have_content("Failed to add phone")
     expect(facility.reload.phones).to be_empty
+  end
+
+  it "shows the structured primary in the details card" do
+    facility.update!(phone: "555-1234")
+    create(:facility_phone, facility: facility, number: "604-555-0100")
+
+    visit admin_facility_path(facility)
+
+    expect(page).to have_link("604-555-0100", href: "tel:+16045550100")
+    expect(page).to have_no_content("555-1234")
   end
 
   it "offers Make primary for a row that is not primary" do
@@ -92,7 +102,7 @@ RSpec.describe "Facility phones", type: :system do
   end
 
   it "renders the review helper" do
-    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
+    facility.update!(phone: "555-1234")
 
     visit admin_phone_reviews_path
 
@@ -102,7 +112,7 @@ RSpec.describe "Facility phones", type: :system do
   end
 
   it "adds a number from the review helper and keeps the legacy value" do
-    facility.update_column(:phone, "555-1234") # rubocop:disable Rails/SkipsModelValidations
+    facility.update!(phone: "555-1234")
 
     visit admin_phone_reviews_path
 

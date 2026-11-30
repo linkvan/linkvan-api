@@ -46,7 +46,7 @@ class FacilitySerializer < ApplicationService
   end
 
   def hashify_phones
-    @facility.phones.map do |phone|
+    @facility.phones.sort_by { |phone| [phone.position, phone.id] }.map do |phone|
       {
         id: phone.id,
         number: phone.number,

@@ -64,7 +64,23 @@
 
                 <tr>
                     <th>Phone Number:</th>
-                    <td><%= facility.phone %></td>
+                    <td>
+                        <% primary_phone = facility.phones.first %>
+
+                        <% if primary_phone.present? %>
+                            <% if primary_phone.e164.present? %>
+                                <%= link_to primary_phone.formatted, "tel:#{primary_phone.e164}" %>
+                            <% else %>
+                                <%= primary_phone.formatted %>
+                            <% end %>
+
+                            <% if primary_phone.extension.present? %>
+                                <span class="has-text-grey">ext. <%= primary_phone.extension %></span>
+                            <% end %>
+                        <% else %>
+                            <%= facility.phone %>
+                        <% end %>
+                    </td>
                 </tr>
                 <tr>
                     <th>User:</th>
