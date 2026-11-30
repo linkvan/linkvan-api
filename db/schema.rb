@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_214000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_214000) do
     t.check_constraint "\"position\" >= 0", name: "facility_phones_position_non_negative"
     t.check_constraint "btrim(number::text) <> ''::text", name: "facility_phones_number_present"
     t.check_constraint "country_code::text ~ '^[1-9][0-9]{0,2}$'::text", name: "facility_phones_country_code_digits"
+    t.check_constraint "number::text ~ '^[0-9() .-]+$'::text AND (country_code::text = '1'::text AND (length(regexp_replace(number::text, '[^0-9]'::text, ''::text, 'g'::text)) = 10 OR length(regexp_replace(number::text, '[^0-9]'::text, ''::text, 'g'::text)) = 11 AND \"left\"(regexp_replace(number::text, '[^0-9]'::text, ''::text, 'g'::text), 1) = '1'::text) OR country_code::text <> '1'::text AND length(regexp_replace(number::text, '[^0-9]'::text, ''::text, 'g'::text)) >= 4 AND length(regexp_replace(number::text, '[^0-9]'::text, ''::text, 'g'::text)) <= 14)", name: "facility_phones_number_complete"
   end
 
   create_table "facility_schedules", force: :cascade do |t|

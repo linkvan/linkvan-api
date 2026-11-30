@@ -66,6 +66,19 @@ RSpec.describe Facilities::PhoneBackfill, type: :service do
       expect { described_class.call }.not_to change(FacilityPhone, :count)
     end
 
+    it "creates only valid rows" do
+      described_class.call
+
+      expect(FacilityPhone.all).to all(be_valid)
+    end
+
+    it "does not bypass model validation" do
+      allow(PhoneNumbers).to receive(:migrate_with_reason)
+        .and_return([{ country_code: "1", number: "234", extension: nil }, nil])
+
+      expect { described_class.call }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
     it "logs skipped values" do
       allow(Rails.logger).to receive(:warn)
 
