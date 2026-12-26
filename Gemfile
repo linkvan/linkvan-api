@@ -6,13 +6,13 @@ ruby "3.4.13"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails"
 gem "rails", "~> 8.1.4"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.7.0"
+gem "pg", "~> 1.7.1"
 # Use Puma as the app server
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.2"
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
 #gem "jbuilder", "~> 2.7"
 # Use Redis adapter to run Action Cable in production
-gem "redis", "~> 6.0.0"
+gem "redis", "~> 6.1.1"
 # Use Active Model has_secure_password
 gem "bcrypt", "~> 3.1.16"
 
@@ -20,11 +20,11 @@ gem "bcrypt", "~> 3.1.16"
 # gem "image_processing", "~> 1.2"
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", "~> 1.26.1", require: false
+gem "bootsnap", "~> 1.27.0", require: false
 
 # Framework building reusable, tetable and encapsulated ViewComponents in Rails
 # docs: viewcomponent.org
-gem "view_component", "~> 4.24"
+gem "view_component", "~> 4.25"
 
 # Use Propshaft for asset pipeline
 gem "propshaft"
@@ -127,7 +127,7 @@ gem "importmap-rails"
 # gem "rack-timeout"
 
 # Http client for making API requests
-gem "faraday", "~> 2.15.1"
+gem "faraday", "~> 2.16.0"
 
 # OpenStruct for easy data modeling - removed from standard library since ruby 3.5
 gem "ostruct"
