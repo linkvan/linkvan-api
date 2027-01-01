@@ -88,7 +88,7 @@ GEM
     bindex (0.8.1)
     binding_of_caller (2.0.0)
       debug_inspector (>= 1.2.0)
-    bootsnap (1.27.0)
+    bootsnap (1.27.1)
       msgpack (~> 1.5)
     brakeman (8.1.0)
       racc
@@ -135,7 +135,7 @@ GEM
       railties (>= 6.1.0)
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.16.0)
+    faraday (2.17.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -175,7 +175,7 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     json (3.3.2)
-    jwt (3.4.0)
+    jwt (3.5.0)
       base64
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
@@ -233,7 +233,7 @@ GEM
       racc (~> 1.4)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    pagy (43.8.10)
+    pagy (43.8.16)
       json
       uri
       yaml
@@ -273,7 +273,7 @@ GEM
       binding_of_caller (>= 1.0)
       pry (~> 0.13)
     public_suffix (7.1.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -456,7 +456,7 @@ PLATFORMS
 DEPENDENCIES
   bcrypt (~> 3.1.16)
   better_errors
-  bootsnap (~> 1.27.0)
+  bootsnap (~> 1.27.1)
   brakeman
   byebug
   capybara
@@ -466,7 +466,7 @@ DEPENDENCIES
   dotenv-rails
   factory_bot_rails (~> 6.5.1)
   faker (~> 3.8)
-  faraday (~> 2.16.0)
+  faraday (~> 2.17.0)
   geo_coord
   geocoder (~> 1.8)
   hotwire-rails
