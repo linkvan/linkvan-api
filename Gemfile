@@ -20,7 +20,7 @@ gem "bcrypt", "~> 3.1.16"
 # gem "image_processing", "~> 1.2"
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", "~> 1.27.0", require: false
+gem "bootsnap", "~> 1.27.1", require: false
 
 # Framework building reusable, tetable and encapsulated ViewComponents in Rails
 # docs: viewcomponent.org
@@ -127,7 +127,7 @@ gem "importmap-rails"
 # gem "rack-timeout"
 
 # Http client for making API requests
-gem "faraday", "~> 2.16.0"
+gem "faraday", "~> 2.17.0"
 
 # OpenStruct for easy data modeling - removed from standard library since ruby 3.5
 gem "ostruct"
